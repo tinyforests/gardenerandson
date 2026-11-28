@@ -23,6 +23,14 @@ The player does not load journal headlines, features or images. It also removes 
 
 Registry pages are served from ecologicalregistry.org so they read the ledger, and the referrer-restricted lookup sheet, from their own origin. Live slides are skipped while the iMac is offline.
 
+## Lookup chime
+
+`chime.js` plays a soft two-note bell and shows a short note ("Someone in Boroondara just looked up their EVC.") each time a new Find My EVC lookup lands, over whatever slide is showing. A hidden frame on `ecologicalregistry.org/studio/ping` watches the lookup log every 30 seconds and sends only the council and vegetation class, never an address. Loading the screen never replays old lookups.
+
+- Browsers keep sound off until someone presses a key or clicks on the screen once after it loads.
+- **M** or the **Sound** button turns the bell on or off (remembered on this screen).
+- Quiet hours 9pm–7am Melbourne time: the note still shows, the bell stays silent.
+
 ## Publishing content
 
 Edit `playlist.json` and `photos.json` on a branch and review before merging. Increment `version` for each change. The display checks these two sources every five minutes and applies a complete, image-tested update at the end of the rotation. Each slide has a `type` (brand, statement, image, website) and `duration` in seconds (8–120). Keep titles under 110 characters, labels under 90 characters and provide meaningful `alt` for images. Image paths must be same-origin JPEG, PNG or WebP. Use `dark: true` for dark screens.
