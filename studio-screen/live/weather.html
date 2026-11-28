@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Weather and the garden · Studio window · Gardener &amp; Son</title>
+<!--
+  STUDIO SCREEN — today's weather in Hawthorn, the week ahead, the past week's rain and
+  topsoil moisture, with a plain planting note worked out from those numbers (rules below).
+  Data: Open-Meteo forecast API (no key; CC BY 4.0). Refetched every time the slide is shown.
+-->
+<style>
+@font-face{font-family:Abril;src:url(../../presentation/maylands/fonts/AbrilFatface-Regular.ttf)}
+@font-face{font-family:Literata;src:url(../../presentation/maylands/fonts/Literata-Regular.woff2) format('woff2')}
+@font-face{font-family:Plex;src:url(../../presentation/maylands/fonts/IBMPlexSans-Regular.ttf)}
+@font-face{font-family:Mono;src:url(../../presentation/maylands/fonts/IBMPlexMono-Regular.ttf)}
+@font-face{font-family:Mono;font-weight:500;src:url(../../presentation/maylands/fonts/IBMPlexMono-Medium.ttf)}
+:root{--green:#3d4535;--beige:#fff0dc;--signal:#7C9A52;--brass:#B49A63;--deep:#2c3326;--soft:rgba(255,240,220,.66);--line:rgba(255,240,220,.16)}
+*{box-sizing:border-box;border-radius:0!important;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--green);color:var(--beige);font-family:Plex,Arial,sans-serif;cursor:none}
+.wx{display:grid;grid-template-columns:44fr 56fr;grid-template-rows:auto 1fr auto;height:100vh;padding:3vw 3.4vw 2.6vw;gap:0 4vw}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:1vw;border-bottom:1px solid var(--line)}
+.wordmark{font:2.1vw Abril,Georgia,serif}
+.eyebrow{font:500 .75vw Mono,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.now{padding-top:2.6vw;display:flex;flex-direction:column}
+.now .label{font:500 .9vw Mono,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.temp{font:400 11vw/0.9 Abril,Georgia,serif;letter-spacing:-.03em;margin:1vw 0 .6vw}
+.temp sup{font-size:.36em;vertical-align:top;margin-left:.3vw;position:relative;top:1.4vw}
+.cond{font:2vw Literata,Georgia,serif}
+.range{font:500 1.1vw Mono,monospace;color:var(--soft);margin-top:.8vw;letter-spacing:.04em}
+.ground{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ground div{padding:1.1vw 0}
+.ground div+div{padding-left:1.4vw;border-left:1px solid var(--line)}
+.ground b{display:block;font:500 2.3vw Mono,monospace;line-height:1;letter-spacing:-.02em}
+.ground span{display:block;font:500 .66vw Mono,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-top:.6vw}
+.week{padding-top:2.6vw;display:flex;flex-direction:column}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:.8vw;flex:1;margin-top:1.2vw;align-items:end}
+.day{display:flex;flex-direction:column;align-items:center;height:100%}
+.day .bars{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line);position:relative}
+.day .rain{width:62%;background:var(--signal);min-height:2px;transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.day .mm{position:absolute;bottom:.5vw;left:0;right:0;text-align:center;font:500 .85vw Mono,monospace;color:var(--beige);mix-blend-mode:normal}
+.day .dn{font:500 .85vw Mono,monospace;letter-spacing:.14em;text-transform:uppercase;margin-top:.8vw}
+.day .hi{font:500 1.5vw Mono,monospace;margin-top:.4vw}
+.day .lo{font:500 .85vw Mono,monospace;color:var(--soft)}
+.day.today .dn{color:var(--signal)}
+.note{grid-column:1/-1;margin-top:2vw;padding-top:1.6vw;border-top:1px solid var(--line);display:grid;grid-template-columns:44fr 56fr;gap:4vw;align-items:baseline}
+.note .eyebrow{color:var(--signal)}
+.note p{font:1.85vw/1.35 Literata,Georgia,serif}
+.src{position:fixed;right:1.4vw;bottom:.8vw;font:.6vw Mono,monospace;color:rgba(255,240,220,.4)}
+.state{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--green);font:3vw Abril,Georgia,serif;z-index:9}
+.state.hide{display:none}
+</style>
+<body>
+<div class="wx">
+  <div class="top"><span class="wordmark">Gardener &amp; Son</span><span class="eyebrow">Weather and the garden · Hawthorn</span></div>
+  <section class="now">
+    <div class="label" id="today">Today</div>
+    <div class="temp" id="temp">—</div>
+    <div class="cond" id="cond"></div>
+    <div class="range" id="range"></div>
+    <div class="ground">
+      <div><b id="g-past">—</b><span>Rain, last 7 days</span></div>
+      <div><b id="g-next">—</b><span>Rain, next 7 days</span></div>
+      <div><b id="g-soil">—</b><span>Topsoil</span></div>
+    </div>
+  </section>
+  <section class="week">
+    <div class="eyebrow">The week ahead · rain and top temperature</div>
+    <div class="days" id="days"></div>
+  </section>
+  <div class="note"><div class="eyebrow">For the garden this week</div><p id="advice"></p></div>
+</div>
+<div class="src">Weather data · Open-Meteo.com (CC BY 4.0)</div>
+<div class="state" id="state">Checking the sky…</div>
+<script>
+'use strict';
+const LAT=-37.8229, LNG=145.0449;   // 140 Auburn Road, Hawthorn
+const URL_WX='https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LNG+
+  '&current=temperature_2m,weather_code,precipitation'+
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum'+
+  '&hourly=soil_moisture_3_to_9cm&timezone=Australia%2FMelbourne&past_days=7&forecast_days=7';
+const CODE={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
+  56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',
+  71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Snow showers',
+  95:'Thunderstorms',96:'Thunderstorms, hail',99:'Thunderstorms, hail'};
+const $=id=>document.getElementById(id);
+const r1=n=>Math.round(n*10)/10;
+
+/* Planting note — rules, in order:
+   1. heat: any day ≥ 32 °C in the next three days → hold planting
+   2. wet: topsoil ≥ 0.30 m³/m³ or ≥ 15 mm forecast this week → good week to plant
+   3. dry: topsoil < 0.15 and < 5 mm forecast → water in and mulch if planting
+   4. otherwise mild → plant early in the week and water in */
+function advice({maxNext3, rainNext, soil}){
+  if (maxNext3>=32) return `Heat is on the way, up to ${Math.round(maxNext3)}°. Hold new planting until it passes, and give established gardens a deep evening soak.`;
+  if ((soil!=null&&soil>=0.30)||rainNext>=15) return `A good week to plant. ${rainNext>=15?`Around ${Math.round(rainNext)} mm of rain is forecast`:'The topsoil is holding moisture'}, so new plants will settle in.`;
+  if (soil!=null&&soil<0.15&&rainNext<5) return 'Dry soil and little rain ahead. If you plant, water in deeply and mulch to keep the moisture down at the roots.';
+  return 'Mild and settled. Plant early in the week, water in well, and let the mulch do the rest.';
+}
+
+(async function(){
+  let d;
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),15000);
+    const r=await fetch(URL_WX,{cache:'no-store',signal:ctl.signal});if(!r.ok)throw Error();
+    d=await r.json();
+  }catch{ $('state').textContent='Weather is unavailable for a moment.'; return; }
+
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne'}).format(new Date());
+  const days=d.daily.time.map((t,i)=>({t,code:d.daily.weather_code[i],hi:d.daily.temperature_2m_max[i],lo:d.daily.temperature_2m_min[i],rain:d.daily.precipitation_sum[i]||0}));
+  const ti=Math.max(0,days.findIndex(x=>x.t===today));
+  const past=days.slice(Math.max(0,ti-7),ti), next=days.slice(ti,ti+7);
+  const rainPast=past.reduce((s,x)=>s+x.rain,0), rainNext=next.reduce((s,x)=>s+x.rain,0);
+  // latest soil-moisture reading at or before now
+  const nowISO=new Intl.DateTimeFormat('sv-SE',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).replace(' ','T');
+  let soil=null;d.hourly.time.forEach((t,i)=>{if(t<=nowISO&&d.hourly.soil_moisture_3_to_9cm[i]!=null)soil=d.hourly.soil_moisture_3_to_9cm[i];});
+  const soilWord=soil==null?'—':soil<0.15?'Dry':soil<0.30?'Moist':'Wet';
+
+  $('today').textContent=new Date().toLocaleDateString('en-AU',{timeZone:'Australia/Melbourne',weekday:'long',day:'numeric',month:'long'});
+  $('temp').innerHTML=Math.round(d.current.temperature_2m)+'<sup>°C</sup>';
+  $('cond').textContent=CODE[d.current.weather_code]||'';
+  $('range').textContent=`Top ${Math.round(next[0].hi)}° · low ${Math.round(next[0].lo)}°`;
+  $('g-past').textContent=r1(rainPast)+' mm';
+  $('g-next').textContent=r1(rainNext)+' mm';
+  $('g-soil').textContent=soilWord;
+  const maxRain=Math.max(10,...next.map(x=>x.rain));
+  $('days').innerHTML=next.map((x,i)=>`<div class="day${i===0?' today':''}">
+    <div class="bars"><div class="rain" style="height:0" data-h="${x.rain/maxRain*100}"></div>${x.rain>=0.2?`<div class="mm">${r1(x.rain)}</div>`:''}</div>
+    <div class="dn">${i===0?'Today':new Date(x.t+'T12:00:00').toLocaleDateString('en-AU',{weekday:'short'})}</div>
+    <div class="hi">${Math.round(x.hi)}°</div><div class="lo">${Math.round(x.lo)}°</div></div>`).join('');
+  $('advice').textContent=advice({maxNext3:Math.max(...next.slice(0,3).map(x=>x.hi)),rainNext,soil});
+  $('state').classList.add('hide');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.rain').forEach(b=>b.style.height=b.dataset.h+'%')));
+})();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ const hasSvg=el=>el?.tag==='svg'||(el?.children||[]).some(hasSvg);
 async function scenario(register,saved=null,online=true){
  const elements=Object.fromEntries(['#stage','#status','#previous','#next','#pause','#fullscreen','main'].map(s=>[s,new Element(s)]));
  let photoData=photos,brokenImages=false;const requested=[];
- const context=vm.createContext({document:{querySelector:s=>elements[s],createElement:t=>new Element(t),createTextNode:t=>t,addEventListener(){},body:new Element('body')},navigator:{serviceWorker:{register,ready:new Promise(()=>{})}},location:{href:'http://localhost:8087/studio-screen/',origin:'http://localhost:8087'},localStorage:{getItem:()=>saved,setItem(){}},URL,AbortSignal,Promise,console,setTimeout:()=>1,clearTimeout(){},setInterval(){},addEventListener(){},requestAnimationFrame:f=>f(),Image:class{set src(v){queueMicrotask(()=>brokenImages&&v==='../images/natasha-tyson.webp'?this.onerror():this.onload());}},fetch:async url=>{requested.push(url);if(!online)throw Error('Offline');return{ok:true,json:async()=>url==='playlist.json'?base:photoData};}});
+ const context=vm.createContext({document:{querySelector:s=>elements[s],createElement:t=>new Element(t),createTextNode:t=>t,addEventListener(){},body:new Element('body'),fonts:{ready:new Promise(()=>{})}},navigator:{serviceWorker:{register,ready:new Promise(()=>{})}},location:{href:'http://localhost:8087/studio-screen/',origin:'http://localhost:8087'},localStorage:{getItem:()=>saved,setItem(){}},URL,AbortSignal,Promise,console,setTimeout:()=>1,clearTimeout(){},setInterval(){},addEventListener(){},requestAnimationFrame:f=>f(),Image:class{set src(v){queueMicrotask(()=>brokenImages&&v==='../images/natasha-tyson.webp'?this.onerror():this.onload());}},fetch:async url=>{requested.push(url);if(!online)throw Error('Offline');return{ok:true,json:async()=>url==='playlist.json'?base:photoData};}});
  vm.runInContext(fs.readFileSync(root+'website-slides.js','utf8'),context);
  vm.runInContext(fs.readFileSync(root+'player.js','utf8'),context);
  for(let i=0;i<40;i++)await Promise.resolve();
@@ -31,7 +31,7 @@ async function scenario(register,saved=null,online=true){
  assert.equal(vm.runInContext('pending',context),null,'missing website image retains rotation');
  for(let i=0;i<base.slides.length;i++){
   vm.runInContext(`position=${i};render()`,context);const rendered=elements['#stage'].lastElementChild;
-  assert.ok(rendered.children.length>=(['care','begin'].includes(base.slides[i].layout)||base.slides[i].section==='original'?1:2));assert.equal(hasSvg(rendered),false,'slides contain no QR SVG');
+  assert.ok(rendered.children.length>=(['care','begin'].includes(base.slides[i].layout)||base.slides[i].section==='original'||base.slides[i].type==='live'?1:2));assert.equal(hasSvg(rendered),false,'slides contain no QR SVG');
  }
  assert.throws(()=>vm.runInContext(`validate(${JSON.stringify(journal)})`,context),'journal source must be rejected');
  assert.equal(base.slides.some(s=>s.layout==='poster'),false,'wall posters are paused');
@@ -40,6 +40,7 @@ async function scenario(register,saved=null,online=true){
  const badEmphasis={...posters[0],bodyEmphasis:'Missing phrase'};assert.throws(()=>vm.runInContext(`validate({version:'bad',slides:[${JSON.stringify(badEmphasis)}]})`,context));
  const badSide={...base.slides.find(s=>s.image),imageSide:'top'};assert.throws(()=>vm.runInContext(`validate({version:'bad',slides:[${JSON.stringify(badSide)}]})`,context));
  const badLink={...base.slides[0],links:[{label:'Bad',url:'https://evil.example/'}]};assert.throws(()=>vm.runInContext(`validate({version:'bad',slides:[${JSON.stringify(badLink)}]})`,context));
+ assert.throws(()=>vm.runInContext(`validate({version:'bad',slides:[{type:'live',page:'https://evil.example/',duration:30}]})`,context),'live slides only show listed pages');
  const longBody={...base.slides[0],body:'x'.repeat(241)};assert.throws(()=>vm.runInContext(`validate({version:'bad',slides:[${JSON.stringify(longBody)}]})`,context));
 }
 (async()=>{

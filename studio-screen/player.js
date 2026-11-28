@@ -1,6 +1,15 @@
 'use strict';
 const stage = document.querySelector('#stage');
 const status = document.querySelector('#status');
+// Live pages a 'live' slide may show — a fixed list, never a URL from the playlist.
+const LIVE_PAGES = {
+  lookups:   'https://ecologicalregistry.org/studio/lookups',
+  registry:  'https://ecologicalregistry.org/studio/registry',
+  boroondara:'https://ecologicalregistry.org/studio/boroondara',
+  flowering: 'https://ecologicalregistry.org/studio/flowering',
+  signals:   'https://ecologicalregistry.org/studio/signals',
+  weather:   'live/weather.html',
+};
 let playlist = {version:'fallback',slides:[{type:'brand',duration:20}]};
 let pending = null, position = 0, timer, paused = false, refreshing = false;
 const text = (tag, value, className) => {
@@ -10,11 +19,12 @@ const text = (tag, value, className) => {
 function validate(data, allowEmpty = false) {
   if (!data || typeof data.version !== 'string' || !Array.isArray(data.slides) || (!allowEmpty && !data.slides.length) || data.slides.length > 100) throw Error('Invalid playlist');
   for (const s of data.slides) {
-    if (!['brand','statement','image','website'].includes(s.type) || !Number.isFinite(s.duration) || s.duration < 8 || s.duration > 120) throw Error('Invalid slide');
-    if (s.type !== 'brand' && (typeof s.title !== 'string' || s.title.length > 110)) throw Error('Title too long');
+    if (!['brand','statement','image','website','live'].includes(s.type) || !Number.isFinite(s.duration) || s.duration < 8 || s.duration > 120) throw Error('Invalid slide');
+    if (!['brand','live'].includes(s.type) && (typeof s.title !== 'string' || s.title.length > 110)) throw Error('Title too long');
     if (s.label && (typeof s.label !== 'string' || s.label.length > 90)) throw Error('Label too long');
     if (s.imageSide !== undefined && !['left','right'].includes(s.imageSide)) throw Error('Invalid image side');
     if (s.type === 'website') validateWebsiteSlide(s);
+    if (s.type === 'live' && !Object.hasOwn(LIVE_PAGES, s.page)) throw Error('Unknown live page');
     if (s.source !== undefined || s.excerpt !== undefined) throw Error('Journal slides are disabled');
     if (s.type === 'image' || s.image !== undefined) {
       if (s.type !== 'image' && s.type !== 'website') throw Error('Invalid slide image');
@@ -42,6 +52,17 @@ function render() {
   document.querySelector('main').style.background = s.dark || s.type === 'image' ? 'var(--green)' : 'var(--beige)';
   const section = document.createElement('section'); section.className='slide'+(s.dark?' dark':'')+(s.type==='image'?' image':'');
   if (s.type === 'website') renderWebsite(s, section);
+  else if (s.type === 'live') {
+    // A live, data-driven page shown in a frame. The page paces itself to the slide length (?d=).
+    // Registry pages are served from ecologicalregistry.org so the ledger and the
+    // referrer-restricted lookup sheet are read from their own origin.
+    section.classList.add('dark','live');
+    const frame=document.createElement('iframe');
+    frame.src=`${LIVE_PAGES[s.page]}?d=${s.duration}${s.page==='lookups'?`&n=${Math.max(10,Math.floor((s.duration-24)/4))}&s=4`:''}`;
+    frame.title=s.alt||'Live studio data';frame.setAttribute('tabindex','-1');
+    frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    section.append(frame);
+  }
   else if (s.type==='image') {
     section.classList.add('side-image','image-' + (s.imageSide || 'left'));
 
@@ -65,6 +86,8 @@ function schedule(){clearTimeout(timer);if(!paused)timer=setTimeout(()=>advance(
 function advance(direction){
   if(direction===1 && position===playlist.slides.length-1 && pending){playlist=pending;pending=null;position=0;}
   else position=(position+direction+playlist.slides.length)%playlist.slides.length;
+  // Live slides need the network; skip them while offline so the window never shows an error page.
+  if(playlist.slides[position].type==='live' && navigator.onLine===false && playlist.slides.some(x=>x.type!=='live'))return advance(direction);
   render();
 }
 async function refresh(){
