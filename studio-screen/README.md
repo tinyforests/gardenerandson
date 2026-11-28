@@ -10,6 +10,19 @@ Image-based slides use a portrait panel beside the text on a green background. `
 
 The player does not load journal headlines, features or images. It also removes journal entries from older saved playlists before restoring them, including when offline. QR scripts and QR rendering are no longer loaded; website actions remain readable, keyboard-accessible text links. Historic journal files remain in the repository but are independent of the display.
 
+## Live data slides
+
+`{"type":"live","page":"…","duration":N}` shows a live, data-driven page in a frame; the page paces itself to the slide length. Pages come from a fixed list in `player.js` (`LIVE_PAGES`), never from a URL in the playlist:
+
+- `lookups` — Find My EVC lookups played onto a map one at a time (ecologicalregistry.org/studio/lookups). Addresses are never shown; points are rounded to about 1 km.
+- `registry` — registered gardens appear one by one with score and rating, from the live ledger (ecologicalregistry.org/studio/registry). Provisional records are marked and left out of the average.
+- `boroondara` — the City of Boroondara on the Registry: boundary, each registered garden with its score, median score, species recorded and EVC lookups from Boroondara addresses (counts only, no lookup points). Test-named records are left out (ecologicalregistry.org/studio/boroondara).
+- `flowering` — indigenous plants in flower this month, from the plant library, with photo credits (ecologicalregistry.org/studio/flowering).
+- `signals` — recent public notes from registered gardens (ecologicalregistry.org/studio/signals).
+- `weather` — Hawthorn weather, the week's rain, topsoil moisture and a planting note (`live/weather.html`, Open-Meteo).
+
+Registry pages are served from ecologicalregistry.org so they read the ledger, and the referrer-restricted lookup sheet, from their own origin. Live slides are skipped while the iMac is offline.
+
 ## Publishing content
 
 Edit `playlist.json` and `photos.json` on a branch and review before merging. Increment `version` for each change. The display checks these two sources every five minutes and applies a complete, image-tested update at the end of the rotation. Each slide has a `type` (brand, statement, image, website) and `duration` in seconds (8–120). Keep titles under 110 characters, labels under 90 characters and provide meaningful `alt` for images. Image paths must be same-origin JPEG, PNG or WebP. Use `dark: true` for dark screens.
