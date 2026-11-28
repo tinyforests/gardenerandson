@@ -1,5 +1,6 @@
 'use strict';
-/* Studio chime: a soft bell and an on-screen note each time someone looks up their EVC.
+/* Studio chime: a soft bell and an on-screen note each time someone looks up their EVC,
+   and a brighter three-note rise when someone unlocks their plant list on Find My Ecological Garden.
    A hidden frame on ecologicalregistry.org (studio/ping) watches the lookup log, because the
    sheet's key only answers that domain, and posts each new lookup here: council and vegetation
    class only, never an address. Works over every slide.
@@ -28,7 +29,7 @@
   document.head.append(css);
   const note = document.createElement('div');
   note.className = 'chime-note'; note.setAttribute('role', 'status'); note.setAttribute('aria-live', 'polite');
-  note.innerHTML = '<div class="k">Just now · Find My EVC</div><div class="t"></div><div class="e"></div>';
+  note.innerHTML = '<div class="k"></div><div class="t"></div><div class="e"></div>';
   document.body.append(note);
 
   /* ---------- bell ---------- */
@@ -42,26 +43,37 @@
     const h = +new Intl.DateTimeFormat('en-AU', {timeZone:'Australia/Melbourne', hour:'numeric', hourCycle:'h23'}).format(new Date());
     return h >= QUIET.from || h < QUIET.to;
   }
-  function bell(){
+  // Each sound is a list of [frequency, start offset]; every note is a sine with a quiet
+  // inharmonic overtone, struck and left to ring out.
+  const SOUNDS = {
+    lookup: {notes: [[659.25, 0], [987.77, .28]], ring: 2.6, level: .22},                 // E5, B5: soft two-note bell
+    unlock: {notes: [[783.99, 0], [987.77, .14], [1174.66, .28], [1567.98, .46]], ring: 2.2, level: .2}, // G5 B5 D6 G6: a bright rise
+  };
+  function bell(kind){
     if (!soundOn || quiet()) return;
     const a = audio(); if (!a || a.state !== 'running') return;
-    const t0 = a.currentTime + .02, out = a.createGain(); out.gain.value = .22; out.connect(a.destination);
-    // two soft bell strikes (E5 then B5), each a sine with a quiet inharmonic overtone
-    [[659.25, 0], [987.77, .28]].forEach(([f, at]) => [[1, 1], [2.76, .18]].forEach(([m, g]) => {
+    const S = SOUNDS[kind] || SOUNDS.lookup;
+    const t0 = a.currentTime + .02, out = a.createGain(); out.gain.value = S.level; out.connect(a.destination);
+    S.notes.forEach(([f, at]) => [[1, 1], [2.76, .18]].forEach(([m, g]) => {
       const o = a.createOscillator(), v = a.createGain(), t = t0 + at;
       o.type = 'sine'; o.frequency.value = f * m;
-      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + 2.6);
-      o.connect(v).connect(out); o.start(t); o.stop(t + 2.7);
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + S.ring);
+      o.connect(v).connect(out); o.start(t); o.stop(t + S.ring + .1);
     }));
   }
 
   /* ---------- queue: one note and bell at a time ---------- */
   const queue = []; let busy = false;
   function show(m){
-    const where = m.council ? `in ${m.council}` : 'in Victoria';
-    note.querySelector('.t').textContent = `Someone ${where} just looked up their EVC.`;
+    if (m.kind === 'unlock') {
+      note.querySelector('.k').textContent = 'Just now · Find My Ecological Garden';
+      note.querySelector('.t').textContent = 'Someone just unlocked their plant list.';
+    } else {
+      note.querySelector('.k').textContent = 'Just now · Find My EVC';
+      note.querySelector('.t').textContent = `Someone ${m.council ? `in ${m.council}` : 'in Victoria'} just looked up their EVC.`;
+    }
     note.querySelector('.e').textContent = [m.evc_name, m.evc_code && `EVC ${m.evc_code}`].filter(Boolean).join(' · ');
-    note.classList.add('on'); bell();
+    note.classList.add('on'); bell(m.kind);
   }
   function next(){
     if (busy || !queue.length) return; busy = true;
@@ -70,16 +82,17 @@
   }
   const clean = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
   addEventListener('message', e => {
-    if (e.origin !== ORIGIN || !e.data || e.data.type !== 'gs-evc-lookup') return;
-    if (queue.length >= 5) return;            // a burst plays at most five notes
-    queue.push({council:clean(e.data.council), evc_name:clean(e.data.evc_name), evc_code:clean(e.data.evc_code)});
+    if (e.origin !== ORIGIN || !e.data) return;
+    const kind = e.data.type === 'gs-evc-lookup' ? 'lookup' : e.data.type === 'gs-plant-unlock' ? 'unlock' : null;
+    if (!kind || queue.length >= 5) return;   // a burst plays at most five notes
+    queue.push({kind, council:clean(e.data.council), evc_name:clean(e.data.evc_name), evc_code:clean(e.data.evc_code)});
     next();
   });
 
   /* ---------- controls: button and M key ---------- */
   const btn = document.getElementById('sound');
   const label = () => { if (btn) btn.textContent = soundOn ? 'Sound on' : 'Sound off'; };
-  function toggle(){ soundOn = !soundOn; store.set(soundOn ? 'on' : 'off'); if (soundOn) { audio(); bell(); } label(); }
+  function toggle(){ soundOn = !soundOn; store.set(soundOn ? 'on' : 'off'); if (soundOn) { audio(); bell('lookup'); } label(); }
   if (btn) btn.onclick = toggle;
   addEventListener('keydown', e => { if (!e.target.closest?.('button') && e.key?.toLowerCase() === 'm') toggle(); });
   label();

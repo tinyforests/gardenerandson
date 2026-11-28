@@ -30,6 +30,7 @@ Registry pages are served from ecologicalregistry.org so they read the ledger, a
 - Browsers keep sound off until someone presses a key or clicks on the screen once after it loads.
 - **M** or the **Sound** button turns the bell on or off (remembered on this screen).
 - Quiet hours 9pm–7am Melbourne time: the note still shows, the bell stays silent.
+- **Plant-list unlocks** on Find My Ecological Garden get their own brighter four-note rise and the note "Someone just unlocked their plant list." The watcher reads the gate's read-only `?feed=unlocks` (time and vegetation class only) every minute.
 
 ## Publishing content
 
