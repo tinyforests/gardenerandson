@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='gardener-studio-screen-v32';
-const core=['./','index.html','player.js','player.js?v=31','website-slides.js?v=31','website-slides.css','website-slides.css?v=31','playlist.json','photos.json',
+const CACHE='gardener-studio-screen-v33';
+const core=['./','index.html','player.js','player.js?v=32','website-slides.js?v=32','website-slides.css','website-slides.css?v=32','playlist.json','photos.json',
   '../images/indigenous-forest-garden.webp',
   '../images/maylands-meadow.webp',
   '../images/victoria-grove-elevation.webp',
