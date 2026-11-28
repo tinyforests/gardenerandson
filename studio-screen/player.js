@@ -112,7 +112,10 @@ document.querySelector('#pause').onclick=()=>{paused=!paused;document.querySelec
 document.querySelector('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{status.textContent='Use your browser’s fullscreen command';}};
 document.addEventListener('keydown',e=>{if(e.target.closest('button'))return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1);if(e.code==='Space'){e.preventDefault();document.querySelector('#pause').click();}if(e.key.toLowerCase()==='f')document.querySelector('#fullscreen').click();});
 let hide;function controls(){document.body.classList.add('controls');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('controls'),4000);}document.addEventListener('pointermove',controls);document.addEventListener('keydown',controls);controls();
-function resize(){stage.style.transform=`scale(${Math.min(document.querySelector("main").clientWidth/1920,document.querySelector("main").clientHeight/1080)})`;}addEventListener('resize',resize);resize();
+// Fill the whole screen whatever its shape: scale so a 1920×1080 design fits, then grow the
+// stage in the spare direction so slides run edge to edge instead of leaving bands.
+function resize(){const m=document.querySelector("main"),w=m.clientWidth,h=m.clientHeight,k=Math.min(w/1920,h/1080);
+  stage.style.width=`${w/k}px`;stage.style.height=`${h/k}px`;stage.style.transform=`scale(${k})`;}addEventListener('resize',resize);resize();
 (async()=>{
   // Cache installation is optional: a missing cached asset must never block playback or refresh.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
