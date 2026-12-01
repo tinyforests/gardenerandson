@@ -16,22 +16,23 @@ async function scenario(register,saved=null,online=true){
  vm.runInContext(fs.readFileSync(root+'player.js','utf8'),context);
  for(let i=0;i<40;i++)await Promise.resolve();
  assert.equal(elements['#stage'].children.length,1,'startup renders only the selected rotation');
- assert.equal(vm.runInContext('playlist.slides.length',context),base.slides.length+photos.slides.length);
+ assert.equal(vm.runInContext('playlist.slides.length',context),base.slides.filter(s=>!s.edition).length+photos.slides.length,'standard edition leaves out film-edition slides');
  assert.equal(vm.runInContext('playlist.slides.some(s=>s.source||s.excerpt)',context),false);
  assert.ok(requested.every(url=>['playlist.json','photos.json'].includes(url)),'journal content must never be requested');
  if(!online)return;
  photoData={version:'no-photos',slides:[]};await vm.runInContext('refresh()',context);
- assert.equal(vm.runInContext('pending.slides.length',context),base.slides.length);
+ assert.equal(vm.runInContext('pending.slides.length',context),base.slides.filter(s=>!s.edition).length);
  vm.runInContext('position=playlist.slides.length-1;advance(1)',context);
- assert.equal(vm.runInContext('playlist.slides.length',context),base.slides.length);
+ assert.equal(vm.runInContext('playlist.slides.length',context),base.slides.filter(s=>!s.edition).length);
  assert.equal(vm.runInContext('position',context),0);
  photoData={version:'bad',slides:[{type:'image',duration:18,image:'https://other.example/photo.jpg',alt:'Invalid',title:'Bad'}]};await vm.runInContext('refresh()',context);
  assert.equal(vm.runInContext('pending',context),null);
  photoData={version:'missing-image',slides:[]};brokenImages=true;await vm.runInContext('refresh()',context);
  assert.equal(vm.runInContext('pending',context),null,'missing website image retains rotation');
- for(let i=0;i<base.slides.length;i++){
+ const shown=vm.runInContext('playlist.slides',context);
+ for(let i=0;i<shown.length;i++){
   vm.runInContext(`position=${i};render()`,context);const rendered=elements['#stage'].lastElementChild;
-  assert.ok(rendered.children.length>=(['care','begin'].includes(base.slides[i].layout)||base.slides[i].section==='original'||['live','video'].includes(base.slides[i].type)?1:2));assert.equal(hasSvg(rendered),false,'slides contain no QR SVG');
+  assert.ok(rendered.children.length>=(['care','begin'].includes(shown[i].layout)||shown[i].section==='original'||['live','video'].includes(shown[i].type)?1:2));assert.equal(hasSvg(rendered),false,'slides contain no QR SVG');
  }
  assert.throws(()=>vm.runInContext(`validate(${JSON.stringify(journal)})`,context),'journal source must be rejected');
  assert.equal(base.slides.some(s=>s.layout==='poster'),false,'wall posters are paused');

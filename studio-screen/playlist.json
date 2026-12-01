@@ -1,5 +1,5 @@
 {
-  "version": "studio-film-2026-12-01",
+  "version": "studio-film-edition-2026-12-01",
   "slides": [
     {
       "type": "website",
@@ -108,7 +108,8 @@
       "type": "video",
       "video": "media/anthropic-what-we-make-of-this-moment.mp4",
       "duration": 73,
-      "alt": "Anthropic film: What We Make of This Moment"
+      "alt": "Anthropic film: What We Make of This Moment",
+      "edition": "film"
     },
     {
       "layout": "place",

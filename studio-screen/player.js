@@ -30,6 +30,7 @@ function validate(data, allowEmpty = false) {
       if (url.origin !== location.origin || !/\.mp4$/i.test(url.pathname) || typeof s.alt !== 'string' || !s.alt) throw Error('Use a local video with alt text');
       if (s.sound !== undefined && typeof s.sound !== 'boolean') throw Error('Invalid video sound');
     }
+    if (s.edition !== undefined && s.edition !== 'film') throw Error('Unknown edition');
     if (s.source !== undefined || s.excerpt !== undefined) throw Error('Journal slides are disabled');
     if (s.type === 'image' || s.image !== undefined) {
       if (s.type !== 'image' && s.type !== 'website') throw Error('Invalid slide image');
@@ -39,12 +40,16 @@ function validate(data, allowEmpty = false) {
   }
   return data;
 }
+// Two editions from one playlist: /studio-screen/ (standard) and /studio-screen/?film, which also
+// plays slides marked "edition": "film". Each edition keeps its own saved rotation.
+const EDITION = /[?&]film(?:[=&]|$)/.test((typeof location !== 'undefined' && location.search) || '') ? 'film' : 'standard';
+const SAVED = EDITION === 'film' ? 'studio-playlist-film' : 'studio-playlist';
 function withoutJournal(data) {
   if (!data || !Array.isArray(data.slides)) throw Error('Invalid playlist');
-  return validate({...data, slides:data.slides.filter(slide => !slide?.source && !slide?.excerpt)});
+  return validate({...data, slides:data.slides.filter(slide => !slide?.source && !slide?.excerpt && (!slide?.edition || slide.edition === EDITION))});
 }
 function compose(base, photos) {
-  return validate({version:['display-4',base.version,photos.version].join('|'),slides:[...base.slides,...photos.slides]});
+  return validate({version:['display-4',EDITION,base.version,photos.version].join('|'),slides:[...base.slides,...photos.slides]});
 }
 async function prepare(data) {
   await Promise.all(data.slides.filter(s=>s.image).map(s=>new Promise((resolve,reject)=>{
@@ -116,7 +121,7 @@ async function refresh(){
     const photos=validate(await photoResponse.json(), true);
     const data=compose(base, photos);
     await prepare(data);
-    if(data.version!==playlist.version){pending=data;try{localStorage.setItem('studio-playlist',JSON.stringify(data));}catch{}}
+    if(data.version!==playlist.version){pending=data;try{localStorage.setItem(SAVED,JSON.stringify(data));}catch{}}
     status.textContent='Playlist ready · checks every 5 minutes';
   }catch{status.textContent='Keeping saved rotation · retrying automatically';}
   finally{refreshing=false;}
@@ -134,7 +139,7 @@ function resize(){const m=document.querySelector("main"),w=m.clientWidth,h=m.cli
 (async()=>{
   // Cache installation is optional: a missing cached asset must never block playback or refresh.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-  try{const saved=localStorage.getItem('studio-playlist');if(saved){const data=withoutJournal(JSON.parse(saved));await prepare(data);playlist=data;position=0;}}catch{}
+  try{const saved=localStorage.getItem(SAVED);if(saved){const data=withoutJournal(JSON.parse(saved));await prepare(data);playlist=data;position=0;}}catch{}
   await refresh();if(pending){playlist=pending;pending=null;position=0;}
   render();
   setInterval(refresh,300000);addEventListener('online',refresh);
