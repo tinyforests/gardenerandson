@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='gardener-studio-screen-v36';
+const CACHE='gardener-studio-screen-v37';
 // Films live in their own cache so screen updates never trigger a fresh download.
 const MEDIA='gardener-studio-media-v1';
-const core=['./','index.html','player.js','player.js?v=34','chime.js?v=34','website-slides.js?v=33','website-slides.css','website-slides.css?v=33','playlist.json','photos.json',
+const core=['./','index.html','player.js','player.js?v=35','chime.js?v=34','website-slides.js?v=33','website-slides.css','website-slides.css?v=33','playlist.json','photos.json',
   '../images/indigenous-forest-garden.webp',
   '../images/maylands-meadow.webp',
   '../images/victoria-grove-elevation.webp',
@@ -16,7 +16,8 @@ const core=['./','index.html','player.js','player.js?v=34','chime.js?v=34','webs
   '../presentation/maylands/images/hero.webp',
   '../presentation/maylands/images/texture.webp',
   '../presentation/maylands/images/habitat.webp'];
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(core))));
+// Take over straight away: the studio tab stays open for days, so a waiting update would never apply.
+self.addEventListener('install',event=>{self.skipWaiting();event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(core)));});
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 /* Video: browsers ask for byte ranges, which the page cache can't store. Keep one full copy
    per film (downloaded once in the background) and answer range requests from it, so the film
@@ -38,9 +39,10 @@ async function film(event){
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;
   if(/\.mp4$/i.test(new URL(event.request.url).pathname))return event.respondWith(film(event));
+  if(event.request.headers.has('range'))return;   // partial downloads can't be cached; let the browser handle them
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    try{const response=await fetch(event.request,{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('Fetch failed');await cache.put(event.request,response.clone());return response;}
+    try{const response=await fetch(event.request,{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('Fetch failed');if(response.status===200)await cache.put(event.request,response.clone());return response;}
     catch(error){const saved=await cache.match(event.request);if(saved)return saved;throw error;}
   })());
 });
