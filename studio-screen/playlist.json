@@ -1,5 +1,5 @@
 {
-  "version": "studio-film-edition-2026-12-01",
+  "version": "studio-film-edition-2-2026-12-01",
   "slides": [
     {
       "type": "website",
@@ -266,6 +266,13 @@
       "page": "signals",
       "duration": 60,
       "alt": "Recent notes from registered gardens"
+    },
+    {
+      "type": "video",
+      "video": "media/a-garden-by-itself.mp4",
+      "duration": 85,
+      "alt": "Gardener & Son film: A garden by itself",
+      "edition": "film"
     },
     {
       "layout": "begin",

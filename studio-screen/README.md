@@ -36,7 +36,10 @@ Registry pages are served from ecologicalregistry.org so they read the ledger, a
 
 `{"type":"video","video":"media/<file>.mp4","duration":N,"alt":"…"}` plays a film edge to edge from the top, silent unless `"sound": true`. Set `duration` to the film's length in seconds (8–120). Keep films 1080p H.264 with the index at the front (`ffmpeg -c copy -movflags +faststart`) and under ~50 MB. The service worker keeps one full copy of each film in its own cache (`gardener-studio-media-v1`), downloaded in the background the first time it plays, and serves it from there, so films keep playing if the connection drops.
 
-Current film: Anthropic, *What We Make of This Moment* (72 s), after the studio slide. It is marked `"edition": "film"`, so it only plays in the film edition.
+Current films, both marked `"edition": "film"` so they only play in the film edition:
+
+- Anthropic, *What We Make of This Moment* (72 s), after the studio slide.
+- Gardener & Son, *A garden by itself* (84 s), before the closing slide.
 
 ## Two editions
 
