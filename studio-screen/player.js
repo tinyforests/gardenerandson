@@ -19,12 +19,17 @@ const text = (tag, value, className) => {
 function validate(data, allowEmpty = false) {
   if (!data || typeof data.version !== 'string' || !Array.isArray(data.slides) || (!allowEmpty && !data.slides.length) || data.slides.length > 100) throw Error('Invalid playlist');
   for (const s of data.slides) {
-    if (!['brand','statement','image','website','live'].includes(s.type) || !Number.isFinite(s.duration) || s.duration < 8 || s.duration > 120) throw Error('Invalid slide');
-    if (!['brand','live'].includes(s.type) && (typeof s.title !== 'string' || s.title.length > 110)) throw Error('Title too long');
+    if (!['brand','statement','image','website','live','video'].includes(s.type) || !Number.isFinite(s.duration) || s.duration < 8 || s.duration > 120) throw Error('Invalid slide');
+    if (!['brand','live','video'].includes(s.type) && (typeof s.title !== 'string' || s.title.length > 110)) throw Error('Title too long');
     if (s.label && (typeof s.label !== 'string' || s.label.length > 90)) throw Error('Label too long');
     if (s.imageSide !== undefined && !['left','right'].includes(s.imageSide)) throw Error('Invalid image side');
     if (s.type === 'website') validateWebsiteSlide(s);
     if (s.type === 'live' && !Object.hasOwn(LIVE_PAGES, s.page)) throw Error('Unknown live page');
+    if (s.type === 'video') {
+      const url = new URL(s.video, location.href);
+      if (url.origin !== location.origin || !/\.mp4$/i.test(url.pathname) || typeof s.alt !== 'string' || !s.alt) throw Error('Use a local video with alt text');
+      if (s.sound !== undefined && typeof s.sound !== 'boolean') throw Error('Invalid video sound');
+    }
     if (s.source !== undefined || s.excerpt !== undefined) throw Error('Journal slides are disabled');
     if (s.type === 'image' || s.image !== undefined) {
       if (s.type !== 'image' && s.type !== 'website') throw Error('Invalid slide image');
@@ -62,6 +67,16 @@ function render() {
     frame.title=s.alt||'Live studio data';frame.setAttribute('tabindex','-1');
     frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
     section.append(frame);
+  }
+  else if (s.type === 'video') {
+    // Full-bleed film. Silent unless the playlist sets "sound": true. Starts from the top each
+    // time; the slide's duration should match the film's length.
+    section.classList.add('dark','video');
+    const v=document.createElement('video');
+    v.src=s.video; v.muted=!s.sound; v.autoplay=true; v.playsInline=true; v.preload='auto';
+    v.setAttribute('aria-label',s.alt); v.setAttribute('tabindex','-1');
+    section.append(v);
+    const p=v.play?.(); if(p&&p.catch)p.catch(()=>{ v.muted=true; v.play?.(); });   // fall back to silent if sound is blocked
   }
   else if (s.type==='image') {
     section.classList.add('side-image','image-' + (s.imageSide || 'left'));

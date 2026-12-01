@@ -1,5 +1,5 @@
 {
-  "version": "studio-live-data-boroondara-2026-11-28",
+  "version": "studio-film-2026-12-01",
   "slides": [
     {
       "type": "website",
@@ -103,6 +103,12 @@
       "type": "website",
       "duration": 24,
       "imageSide": "right"
+    },
+    {
+      "type": "video",
+      "video": "media/anthropic-what-we-make-of-this-moment.mp4",
+      "duration": 73,
+      "alt": "Anthropic film: What We Make of This Moment"
     },
     {
       "layout": "place",
