@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a garden, by itself | Gardener &amp; Son</title>
+<meta name="description" content="A garden drawing itself, from the sky above the house down into the soil. A hand-drawn piece by Gardener &amp; Son.">
+<link rel="canonical" href="https://www.gardenerandson.com/garden-by-itself/">
+<meta property="og:title" content="a garden, by itself">
+<meta property="og:description" content="A garden drawing itself, from the sky above the house down into the soil.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.gardenerandson.com/garden-by-itself/">
+<meta property="og:locale" content="en_AU">
+<meta name="theme-color" content="#1c2017">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=IBM+Plex+Sans:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/hand-drawn/garden.css?v=1">
+<style>
+html,body{margin:0;background:#1c2017;font-family:'IBM Plex Sans',Arial,sans-serif}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;padding:16px 20px;background:#fff0dc;color:#1c2017;border-bottom:2px solid #1c2017}
+.notice[hidden]{display:none}
+.notice p{margin:0;max-width:80ch;font-size:17px;line-height:1.5}
+.notice button,.follow a{min-height:44px;min-width:44px;padding:0 18px;border:2px solid #1c2017;border-radius:0;background:#1c2017;color:#fff0dc;font:400 17px 'IBM Plex Sans',Arial,sans-serif;cursor:pointer}
+.notice button:hover{background:#fff0dc;color:#1c2017}
+.follow{display:flex;flex-direction:column;align-items:center;gap:18px;padding:48px 24px 56px;background:#1c2017}
+.follow a{display:inline-flex;align-items:center;padding:13px 26px;border-color:#fff0dc;background:#fff0dc;color:#1c2017;text-decoration:none}
+.follow a:hover{background:#1c2017;color:#fff0dc}
+.follow p{margin:0;font-size:13px;color:rgba(255,240,220,.6)}
+a:focus-visible,button:focus-visible{outline:3px solid #B49A63;outline-offset:3px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff0dc;color:#1c2017;padding:10px 14px;z-index:5}
+</style>
+</head>
+<body>
+<a class="skip" href="#follow">Skip to Gardener &amp; Son</a>
+<div class="notice" id="notice">
+<p>This page is a garden drawing itself, made for Gardener &amp; Son. Nothing here is for sale.</p>
+<button type="button" id="ok">OK</button>
+</div>
+<main>
+<h1 class="skip">a garden, by itself</h1>
+<div id="garden" role="img" aria-label="A long hand-drawn scroll: a house with old eucalypts drawn through it, a wall of indigenous plant names, grasses and everlastings on torn sage paper, bees, butterflies and a blue wren, a sampler grid of patterns, a mown lawn, then roots and rings in the dark soil ending in a seed head, all joined by one brass thread."></div>
+</main>
+<div class="follow" id="follow">
+<a href="/">Gardener &amp; Son</a>
+<p>140 Auburn Road, Hawthorn</p>
+</div>
+<script src="../assets/hand-drawn/garden.js?v=1"></script>
+<script>
+GardenDrawing.mount(document.getElementById('garden'));
+document.getElementById('ok').addEventListener('click', function () { document.getElementById('notice').hidden = true; });
+</script>
+</body>
+</html>
