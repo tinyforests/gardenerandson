@@ -81,6 +81,8 @@ function render() {
     v.src=s.video; v.muted=!s.sound; v.autoplay=true; v.playsInline=true; v.preload='auto';
     v.setAttribute('aria-label',s.alt); v.setAttribute('tabindex','-1');
     section.append(v);
+    // A film that can't load moves straight on rather than leaving the window black.
+    v.addEventListener?.('error',()=>{if(playlist.slides[position]===s)advance(1);},{once:true});
     const p=v.play?.(); if(p&&p.catch)p.catch(()=>{ v.muted=true; v.play?.(); });   // fall back to silent if sound is blocked
   }
   else if (s.type==='image') {
