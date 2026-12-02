@@ -55,6 +55,8 @@ names in this style are lowercase too, as if written by hand in the field.
 the top and one button out at the bottom, set in IBM Plex Sans. No navigation,
 no scrollbar, no captions on images.
 
+**Phones.** Under 700px the piece redraws as its own narrow composition (500 units across): the names in one column, bigger handwriting, the sampler two to a row, the fear section and the night rearranged. Desktop is unchanged.
+
 **Drawn from a seed.** Pieces drawn in code use a fixed random seed, so the
 drawing is the same on every screen and every visit.
 
