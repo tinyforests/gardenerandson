@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wear a little of where you live — Gardener &amp; Son</title>
-<link rel="canonical" href="https://www.findmyecologicalgarden.com/tee/">
+<link rel="canonical" href="https://www.gardenerandson.com/tee/">
 <meta name="description" content="Type your address, discover the ecological vegetation class that grew there before 1750, and wear it on a tee.">
 <meta property="og:title" content="Wear a little of where you live.">
 <meta property="og:description" content="Discover what grew at your address before 1750, and wear it.">
-<meta property="og:image" content="https://www.findmyecologicalgarden.com/tee/og.jpg">
+<meta property="og:image" content="https://www.gardenerandson.com/tee/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://www.findmyecologicalgarden.com/tee/">
+<meta property="og:url" content="https://www.gardenerandson.com/tee/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="https://www.findmyecologicalgarden.com/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -463,7 +463,7 @@
     const slug = state.name.replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").toLowerCase();
     const date = new Date().toISOString().split("T")[0];
     const ref = `TEE_${slug}_SIZE-${state.size}_COLOUR-${state.colour}_EVC-${state.code}_DATE-${date}`;
-    // Remembered for the thank-you page Stripe sends buyers to (findmyecologicalgarden.com/tee/thanks/).
+    // Remembered for the thank-you page Stripe sends buyers to (gardenerandson.com/tee/thanks/).
     try { localStorage.setItem("tee-order", JSON.stringify({ name: state.name, code: state.code, colour: state.colour, size: state.size,
       lat: state.lat, lon: state.lon, address: state.address, ts: Date.now() })); } catch(e){}
     const u = new URL(STRIPE_TEE); u.searchParams.set("client_reference_id", ref);
