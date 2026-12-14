@@ -19,6 +19,7 @@ The player does not load journal headlines, features or images. It also removes 
 - `boroondara` — the City of Boroondara on the Registry: boundary, each registered garden with its score, median score, species recorded and EVC lookups from Boroondara addresses (counts only, no lookup points). Test-named records are left out (ecologicalregistry.org/studio/boroondara).
 - `flowering` — indigenous plants in flower this month, from the plant library, with photo credits (ecologicalregistry.org/studio/flowering).
 - `signals` — recent public notes from registered gardens (ecologicalregistry.org/studio/signals).
+- `plantsofplace` — the Plants of Place homepage (plantsofplace.com) with its grassland film, shown as the live site so it always matches what's published. Placed after `flowering`, 30 seconds.
 - `weather` — Hawthorn weather, the week's rain, topsoil moisture and a planting note (`live/weather.html`, Open-Meteo).
 
 Registry pages are served from ecologicalregistry.org so they read the ledger, and the referrer-restricted lookup sheet, from their own origin. Live slides are skipped while the iMac is offline.

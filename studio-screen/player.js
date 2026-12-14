@@ -9,6 +9,7 @@ const LIVE_PAGES = {
   flowering: 'https://ecologicalregistry.org/studio/flowering',
   signals:   'https://ecologicalregistry.org/studio/signals',
   weather:   'live/weather.html',
+  plantsofplace: 'https://plantsofplace.com/',
 };
 let playlist = {version:'fallback',slides:[{type:'brand',duration:20}]};
 let pending = null, position = 0, timer, paused = false, refreshing = false;
