@@ -1,5 +1,5 @@
 {
-  "version": "studio-film-edition-2-2026-12-01",
+  "version": "studio-plants-of-place-2026-12-15",
   "slides": [
     {
       "type": "website",
@@ -220,6 +220,12 @@
       "page": "flowering",
       "duration": 60,
       "alt": "Indigenous plants in flower this month"
+    },
+    {
+      "type": "live",
+      "page": "plantsofplace",
+      "duration": 30,
+      "alt": "Plants of Place, the studio's indigenous micro-nursery: homepage with its grassland film"
     },
     {
       "layout": "garden",
