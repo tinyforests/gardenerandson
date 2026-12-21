@@ -68,7 +68,8 @@ Protected production assets: `index.html`, `brand.html`, `sitemap.xml`,
 
 - **`auburn.html`** — Internal kiosk/iPad form for the Auburn Road (Hawthorn)
   studio. Not a public page. Has `noindex, nofollow` meta. Not in sitemap.
-- **`montalbert.html`** — Internal kiosk/iPad form for the Mont Albert studio.
+- **`montalbert.html`** — Internal kiosk/iPad form for the Mont Albert studio,
+  which has closed, so the form is no longer in use.
   Not a public page. Has `noindex, nofollow` meta. Not in sitemap.
 - **`gardens.html`** — Live SEO asset. Uses pre-rebuild brand styles (old
   palette, old fonts). Scheduled for brand migration to the current four-font
