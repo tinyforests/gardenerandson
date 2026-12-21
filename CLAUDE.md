@@ -45,8 +45,11 @@ Do not edit production files until you have stated the plan and it is acceptable
 
 ## 3. Core identity
 
-Gardener & Son is an **ecological design studio** based in Melbourne, operating
-across two locations: Mont Albert and Hawthorn (Auburn Road).
+Gardener & Son is an **ecological design studio** based in Melbourne, with one
+studio at 140 Auburn Road, Hawthorn. The founding studio in Mont Albert
+(2 Churchill Street) has closed: do not list it as a current location. Mentions
+of Mont Albert as the place the studio was founded ("Est. Mont Albert") are
+history and stay.
 
 The site expresses:
 

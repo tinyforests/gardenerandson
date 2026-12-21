@@ -127,7 +127,8 @@ already knows.
 ### auburn.html and montalbert.html — internal kiosk forms
 
 Both pages are internal iPad/kiosk contact forms used in-studio at the
-Hawthorn (Auburn Road) and Mont Albert locations respectively. They are not
+Hawthorn (Auburn Road) and Mont Albert locations respectively. The Mont Albert
+studio has closed, so `montalbert.html` is no longer in use. They are not
 public pages and should never appear in search results.
 
 - `<meta name="robots" content="noindex, nofollow">` is present in both.
