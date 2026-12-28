@@ -27,6 +27,9 @@ const STUDIO_CONFIG = {
   // The name shown in the "From" line of client confirmation emails.
   fromName: 'Gardener & Son',
 
+  // Verified Gmail send-as alias used for all intake emails.
+  fromEmail: 'hello@gardenerandson.com',
+
   // Optional: a signed-off name for the client email.
   signature: 'Tyson & Natasha',
 
@@ -164,10 +167,10 @@ function getSheet_() {
       'Use (Q4)', 'Hands-on (0–100)', 'Light', 'Slope',
       'Photo count', 'Photo folder', 'Note',
       'Direction', 'First step (head)', 'First step',
-      'User agent', 'Page URL', 'Budget'
+      'User agent', 'Page URL', 'Budget', 'Phone number'
     ]);
     sheet.setFrozenRows(1);
-    sheet.getRange(1, 1, 1, 21).setFontWeight('bold');
+    sheet.getRange(1, 1, 1, 22).setFontWeight('bold');
   } else {
     // Self-heal: sheets created before the Budget column existed gain it here,
     // appended at the end so existing rows stay aligned with their header.
@@ -175,8 +178,12 @@ function getSheet_() {
     if (header.indexOf('Budget') === -1) {
       sheet.getRange(1, sheet.getLastColumn() + 1).setValue('Budget').setFontWeight('bold');
     }
+    if (header.indexOf('Phone number') === -1) {
+      sheet.getRange(1, sheet.getLastColumn() + 1).setValue('Phone number').setFontWeight('bold');
+    }
   }
 
+  sheet.getRange('V:V').setNumberFormat('@');
   return sheet;
 }
 
@@ -203,7 +210,8 @@ function logToSheet_(summary, snapshot, photoLinks) {
     snapshot.step || '',
     summary.userAgent || '',
     summary.pageUrl || '',
-    summary.budget || ''
+    summary.budget || '',
+    summary.phone ? "'" + String(summary.phone) : ''
   ]);
 }
 
@@ -249,6 +257,7 @@ function sendStudioEmail_(summary, snapshot, photoLinks) {
       <table style="border-collapse: collapse; width: 100%;">
         ${row_('Name', escapeHtml_(summary.name))}
         ${row_('Email', `<a href="mailto:${escapeHtml_(summary.email)}">${escapeHtml_(summary.email)}</a>`)}
+        ${row_('Phone number', escapeHtml_(summary.phone))}
         ${row_('Suburb', escapeHtml_(summary.suburb))}
         ${row_('Submitted', new Date().toLocaleString('en-AU', { timeZone: 'Australia/Melbourne' }))}
       </table>
@@ -290,11 +299,10 @@ function sendStudioEmail_(summary, snapshot, photoLinks) {
     </div>
   `;
 
-  MailApp.sendEmail({
-    to: STUDIO_CONFIG.notifyEmails,
-    subject: subject,
+  sendFromStudio_(STUDIO_CONFIG.notifyEmails, subject, {
     htmlBody: html,
     name: STUDIO_CONFIG.fromName,
+    from: STUDIO_CONFIG.fromEmail,
     replyTo: summary.email || STUDIO_CONFIG.replyTo
   });
 }
@@ -389,11 +397,12 @@ function sendClientEmail_(summary, snapshot) {
   const opts = {
     htmlBody: html,
     name: STUDIO_CONFIG.fromName,
+    from: STUDIO_CONFIG.fromEmail,
     replyTo: STUDIO_CONFIG.replyTo
   };
   if (attachments.length) opts.attachments = attachments;
 
-  MailApp.sendEmail(summary.email, subject, '', opts);
+  sendFromStudio_(summary.email, subject, opts);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -425,4 +434,78 @@ function testRun() {
   };
   const res = doPost({ postData: { contents: JSON.stringify({ summary: fakeSummary, snapshot: fakeSnapshot, photos: [] }) } });
   console.log(res.getContent());
+}
+
+// Add the phone column to the existing sheet without sending test emails.
+function setupPhoneColumn() {
+  const sheet = getSheet_();
+  console.log('Phone number column ready: ' + sheet.getParent().getUrl());
+}
+
+
+// Gmail API is scoped to gmail.send only; no inbox or message-read access.
+function sendFromStudio_(to, subject, opts) {
+  const addressList = (value) => String(value).split(',').map(value => {
+    const address = value.trim();
+    if (!/^[^\s<>@,;\r\n]+@[^\s<>@,;\r\n]+\.[^\s<>@,;\r\n]+$/.test(address)) {
+      throw new Error('Invalid email address');
+    }
+    return address;
+  }).join(', ');
+  const bytes = value => Utilities.newBlob(value).getBytes();
+  const b64 = value => (Utilities.base64Encode(value).match(/.{1,76}/g) || []).join('\r\n');
+  const subjectChunks = [];
+  let chunk = '';
+  for (const character of String(subject)) {
+    if (bytes(chunk + character).length > 42 && chunk) {
+      subjectChunks.push(chunk);
+      chunk = '';
+    }
+    chunk += character;
+  }
+  if (chunk) subjectChunks.push(chunk);
+  const subjectHeader = subjectChunks.map(part => '=?UTF-8?B?' + Utilities.base64Encode(bytes(part)) + '?=').join('\r\n ');
+  const boundary = 'wgb_' + Utilities.getUuid();
+  const headers = [
+    'From: Gardener & Son <' + STUDIO_CONFIG.fromEmail + '>',
+    'To: ' + addressList(to),
+    'Reply-To: ' + addressList(opts.replyTo || STUDIO_CONFIG.replyTo),
+    'Subject: ' + subjectHeader,
+    'MIME-Version: 1.0'
+  ];
+  const htmlPart = ['Content-Type: text/html; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64(bytes(opts.htmlBody))];
+  const parts = [];
+  const attachments = opts.attachments || [];
+  if (attachments.length) {
+    headers.push('Content-Type: multipart/mixed; boundary="' + boundary + '"');
+    parts.push('--' + boundary, ...htmlPart);
+    attachments.forEach(blob => {
+      const filename = blob.getName().replace(/[^a-zA-Z0-9._-]/g, '_');
+      const type = /^[a-zA-Z0-9.+-]+\/[a-zA-Z0-9.+-]+$/.test(blob.getContentType()) ? blob.getContentType() : 'application/octet-stream';
+      parts.push('--' + boundary, 'Content-Type: ' + type + '; name="' + filename + '"', 'Content-Disposition: attachment; filename="' + filename + '"', 'Content-Transfer-Encoding: base64', '', b64(blob.getBytes()));
+    });
+    parts.push('--' + boundary + '--');
+  } else {
+    headers.push(...htmlPart.slice(0, 2));
+    parts.push(...htmlPart.slice(3));
+  }
+  const message = [...headers, '', ...parts, ''].join('\r\n');
+  return Gmail.Users.Messages.send({raw: Utilities.base64EncodeWebSafe(bytes(message))}, 'me');
+}
+
+// Self-test: send only to the studio; no sheet or client records are written.
+function testSenderAlias() {
+  sendFromStudio_(STUDIO_CONFIG.fromEmail, 'Where Gardens Begin — sender verification', {
+    replyTo: STUDIO_CONFIG.replyTo,
+    htmlBody: '<p>Internal sender verification. No client submission was created.</p>'
+  });
+  console.log('Sender verification sent to the studio.');
+}
+
+// Exercise the actual client confirmation template and PDF attachment internally.
+function testClientConfirmation() {
+  sendClientEmail_({name: 'Internal sender verification', email: STUDIO_CONFIG.fromEmail}, {
+    direction: 'Habitat', directionText: 'Internal verification only.', head: 'Begin with a plan.', step: 'No garden submission was created.'
+  });
+  console.log('Client confirmation verification sent to the studio.');
 }
