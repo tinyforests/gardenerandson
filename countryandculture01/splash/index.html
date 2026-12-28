@@ -15,7 +15,7 @@ h1{color:var(--ink);font-size:clamp(56px,min(10.4vw,18svh),176px);transform:rota
 .down{min-height:150svh;padding-top:9svh;text-align:center}.down h2{position:sticky;top:9svh;color:var(--ink);font-size:clamp(70px,min(14.5vw,34svh),300px);transform:rotate(-2deg)}
 #top{position:absolute;z-index:3;left:max(18px,2vw);right:max(18px,2vw);top:18px;display:flex;justify-content:space-between;align-items:flex-start;color:var(--ink);line-height:0}#top svg{width:auto!important;margin:0!important}#top a:first-child svg{height:clamp(52px,7.4svh,78px)!important}#top a:last-child svg{height:clamp(50px,7.2svh,76px)!important}
 #hud{position:fixed;z-index:4;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:flex-end;pointer-events:none;transition:opacity .5s}#hud.off{opacity:0;visibility:hidden}
-#hint{transition:opacity .4s;background:#2e3528;color:#fff0dc;font:400 clamp(25px,2.3vw,34px)/1 var(--pen);padding:11px 20px 9px;transform:rotate(-1deg);max-width:calc(100vw - 150px);text-align:center}
+#hud[hidden]{display:none}#hint{transition:opacity .4s;background:#2e3528;color:#fff0dc;font:400 clamp(25px,2.3vw,34px)/1 var(--pen);padding:11px 20px 9px;transform:rotate(-1deg);max-width:calc(100vw - 150px);text-align:center}
 #site{position:fixed;z-index:6;left:max(16px,2vw);bottom:16px;background:#fff0dc;color:#2e3528;border:2px solid #2e3528;font-size:17px;line-height:1.2;text-decoration:none;padding:13px 16px 9px;white-space:nowrap}#site:hover{background:#f4bf45}#site:focus-visible{outline-color:#f4a79b}#snd{pointer-events:auto;position:absolute;right:max(16px,2vw);bottom:0;border:0;background:var(--paper);color:#2e3528;font-size:15px;padding:13px 13px 9px;cursor:pointer}
 #soil{position:relative;overflow-x:clip;background:var(--clay);z-index:2}#roots{position:absolute;left:0;top:-14px;width:100%;height:560px;overflow:visible;pointer-events:none}#roots path{fill:none;stroke:#2e3528;stroke-linecap:round;stroke-linejoin:round}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){#roots .rt{stroke-dasharray:1;stroke-dashoffset:1;animation:dig linear both;animation-timeline:view();animation-range:entry 0% cover 45%}@keyframes dig{to{stroke-dashoffset:0}}}}
@@ -91,7 +91,7 @@ document.querySelectorAll('#names div').forEach(function(d){var v=SVG[d.dataset.
 var walk=$('walk'),hud=$('hud'),hint=$('hint'),mine=0;
 function tell(){var y=$('yours');if(!mine)return;var k=mine/20;hint.textContent='you\u2019ve planted '+mine;y.hidden=false;y.textContent='You just planted '+mine+'. '+(mine<20?'A real pack has 20.':k<1.75?'That\u2019s about one real pack.':'That\u2019s about '+Math.round(k)+' real packs.');}
 new IntersectionObserver(function(e){hud.className=e[0].isIntersecting?'':'off';},{rootMargin:'0px 0px -35% 0px'}).observe(walk);
-if(!gl){hud.hidden=true;cv.style.background='linear-gradient(var(--sky) 58%,#b5cb86 58%)';return;}
+if(!gl){hud.hidden=true;cv.style.background='#fff0dc url(pages/paddock.webp) 72% 100%/cover no-repeat';document.documentElement.style.setProperty('--ink','#2e3528');return;}
 
 var rs=20270101,R=function(){rs=(rs*16807)%2147483647;return rs/2147483647};
 /* pack every drawing onto one sheet, once for day and once for night */
