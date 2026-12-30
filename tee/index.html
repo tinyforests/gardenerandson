@@ -58,7 +58,7 @@ nav .links a:hover,nav .begin-link{color:var(--signal)}
 .hero{min-height:100vh;min-height:100svh;padding:78px var(--gut) var(--gut);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;grid-template-areas:"head show" "ask show"}
 .hero>*{border:1px solid var(--line-d);min-width:0}
 .head{grid-area:head;padding:var(--gut);border-bottom:0!important;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
-.head h1{padding-bottom:28px}
+.head h1{padding-bottom:clamp(28px,13vh,150px)}
 .ask{grid-area:ask;padding:var(--gut);display:grid;gap:16px}
 .ask>p{font-size:16px;line-height:1.6;max-width:560px}
 .show{grid-area:show;border-left:0!important;background:var(--beige);color:var(--green);display:flex;flex-direction:column}
