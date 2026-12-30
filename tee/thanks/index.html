@@ -73,7 +73,7 @@
     <ol class="steps">
       <li>Your receipt is on its way to your inbox from Stripe.</li>
       <li>We print your tee to order in Melbourne, front and back.</li>
-      <li>It is posted to you within about 7–12 business days.</li>
+      <li id="posted">It is posted to you within about 7–12 business days.</li>
     </ol>
     <p class="note">Any questions, write to us at <a href="mailto:hello@gardenerandson.com">hello@gardenerandson.com</a>.</p>
   </div>
@@ -130,6 +130,8 @@
     if (o && o.name && o.code && Date.now() - (o.ts || 0) < 864e5) order = o;
   } catch (e) {}
 
+  // Das T-Shirt Automat is closed until 7 January 2027. After that this line goes back to normal by itself.
+  if (new Date() < new Date("2027-01-07T00:00:00+11:00")) $("posted").textContent = "Our printer is back on 7 January. Your tee is posted within about 7–12 business days of then.";
   $("consent-text").textContent = CONSENT_TEXT;
 
   if (!order) {

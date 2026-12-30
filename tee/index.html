@@ -281,7 +281,7 @@ footer .label{font-size:10px;letter-spacing:.12em}
       <div class="row"><span>Price</span><span>$55 + $13.90 post, Australia</span></div>
       <div class="row"><span>Cloth</span><span>AS Colour Staple, 180 gsm cotton</span></div>
       <div class="row"><span>Made</span><span>Printed to order in Melbourne</span></div>
-      <div class="row"><span>Posted</span><span>About 7–12 business days</span></div>
+      <div class="row"><span>Posted</span><span id="posted">About 7–12 business days</span></div>
       <button class="btn primary buy" id="buy" type="button">Choose a size</button>
     </div>
   </div>
@@ -490,10 +490,10 @@ footer .label{font-size:10px;letter-spacing:.12em}
     $("evc-desc").textContent = c && c.description ? c.description :
       `${name} is the plant community that grew here before 1750${bcs ? ", now listed as " + bcs.toLowerCase() + " in this bioregion" : ""}.`;
     $("evc-note").textContent = fallback ? "Your street sits in an urban gap in the vegetation map, so this is the plant community that surrounded it." : "";
-    const layers = ((c && c.recommendations) || []).filter(l => l.plants && l.plants.length).slice(0, 3);
+    const layers = ((c && c.recommendations) || []).filter(l => l.plants && l.plants.length && !/sub-canopy/i.test(l.layer));   // canopy, shrub, ground: a grassy woodland should show its grasses
     $("plants").hidden = !layers.length;
     $("reveal-panel").classList.toggle("solo", !layers.length);
-    $("plants").replaceChildren(...layers.flatMap(l => l.plants.slice(0, 2).map(entry => {
+    $("plants").replaceChildren(...layers.flatMap(l => l.plants.slice(0, Math.floor(6 / layers.length)).map(entry => {
       const p = splitPlant(entry), el = document.createElement("div"), s = document.createElement("strong"), i = document.createElement("span"), y = document.createElement("span");
       el.className = "node"; y.textContent = l.layer; s.textContent = p.common; i.textContent = p.botanical; i.className = "bn";
       const g = document.createElement("div"); g.append(s, i); el.append(y, g);
@@ -584,6 +584,8 @@ footer .label{font-size:10px;letter-spacing:.12em}
     window.location.href = u.toString();
   });
 
+  // Das T-Shirt Automat is closed until 7 January 2027. After that this line goes back to normal by itself.
+  if (new Date() < new Date("2027-01-07T00:00:00+11:00")) $("posted").textContent = "Printing from 7 January, then 7–12 business days";
   const nav = $("nav");
   addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > 40), { passive: true });
 })();
