@@ -63,6 +63,10 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const data = JSON.parse(raw);
+    if (data.form === 'workshops') {
+      handleWorkshopWaitlist_(data.workshop || {});
+      return jsonResponse_({ ok: true });
+    }
     const summary  = data.summary  || {};
     const snapshot = data.snapshot || {};
     const photos   = Array.isArray(data.photos) ? data.photos : [];
@@ -376,7 +380,7 @@ function sendClientEmail_(summary, snapshot) {
         Gardener &amp; Son
       </p>
       <p style="font-family: -apple-system, sans-serif; font-size: 12px; color: rgba(61,69,53,0.7); margin: 0 0 12px;">
-        2 Churchill Street, Mont Albert · ecological garden design &amp; long-term care
+        140 Auburn Road, Hawthorn · ecological garden design &amp; long-term care
       </p>
       <p style="font-family: -apple-system, sans-serif; font-size: 12px; margin: 0;">
         <a href="${escapeHtml_(STUDIO_CONFIG.studioUrl)}" style="color: rgba(61,69,53,0.8); text-decoration: none; border-bottom: 1px solid rgba(61,69,53,0.3);">Studio</a>
@@ -394,6 +398,51 @@ function sendClientEmail_(summary, snapshot) {
   if (attachments.length) opts.attachments = attachments;
 
   MailApp.sendEmail(summary.email, subject, '', opts);
+}
+
+// ─────────────────────────────────────────────────────────────
+//  WORKSHOP WAITLIST — gardenerandson.com/workshops/
+//  Own sheet, studio notification, short confirmation to the person.
+// ─────────────────────────────────────────────────────────────
+const WAITLIST_SHEET_NAME = 'Workshop waitlist';
+
+// A leading = + - or @ would run as a formula in Sheets.
+function plainCell_(s) {
+  const t = String(s || '');
+  return /^[=+\-@]/.test(t) ? "'" + t : t;
+}
+
+function handleWorkshopWaitlist_(w) {
+  const name = String(w.name || '').slice(0, 120);
+  const email = String(w.email || '').trim();
+  if (!name || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) throw new Error('Name and email are required');
+  const chosen = (Array.isArray(w.workshops) ? w.workshops : []).join(', ') || 'Any workshop';
+  const note = String(w.note || '').slice(0, 2000);
+
+  const files = DriveApp.getFilesByName(WAITLIST_SHEET_NAME);
+  const ss = files.hasNext() ? SpreadsheetApp.openById(files.next().getId()) : SpreadsheetApp.create(WAITLIST_SHEET_NAME);
+  const sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Timestamp', 'Name', 'Email', 'Workshops', 'Note', 'Page URL']);
+    sheet.setFrozenRows(1);
+  }
+  sheet.appendRow([new Date(), name, email, chosen, note, w.pageUrl].map((v, i) => i ? plainCell_(v) : v));
+
+  MailApp.sendEmail({
+    to: STUDIO_CONFIG.notifyEmails,
+    subject: `Workshop waitlist — ${name}`,
+    htmlBody: `<table>${row_('Name', escapeHtml_(name))}${row_('Email', escapeHtml_(email))}${row_('Workshops', escapeHtml_(chosen))}${row_('Note', escapeHtml_(note))}</table><p><a href="${ss.getUrl()}">Open the waitlist</a></p>`,
+    name: STUDIO_CONFIG.fromName,
+    replyTo: email
+  });
+
+  MailApp.sendEmail(email, 'You are on the workshop waitlist', [
+    `Hello ${name.split(/\s+/)[0]},`,
+    'Thank you for your interest in our workshops. We have you down for: ' + chosen + '.',
+    'We will write to you when the next dates are set. If there is something you would especially like to learn, just reply to this email; we would love to hear it.',
+    'Talk soon,\n' + STUDIO_CONFIG.signature,
+    'Gardener & Son\n140 Auburn Road, Hawthorn'
+  ].join('\n\n'), { name: STUDIO_CONFIG.fromName, replyTo: STUDIO_CONFIG.replyTo });
 }
 
 // ─────────────────────────────────────────────────────────────
