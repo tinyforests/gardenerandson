@@ -45,8 +45,11 @@ Do not edit production files until you have stated the plan and it is acceptable
 
 ## 3. Core identity
 
-Gardener & Son is an **ecological design studio** based in Melbourne, operating
-across two locations: Mont Albert and Hawthorn (Auburn Road).
+Gardener & Son is an **ecological design studio** based in Melbourne, with one
+studio at 140 Auburn Road, Hawthorn. The founding studio in Mont Albert
+(2 Churchill Street) has closed: do not list it as a current location. Mentions
+of Mont Albert as the place the studio was founded ("Est. Mont Albert") are
+history and stay.
 
 The site expresses:
 
@@ -105,7 +108,7 @@ Never hard-code a brand colour outside the token definitions.
 | `--green`        | `#3d4535` | Gardener Green — primary              |
 | `--beige`        | `#fff0dc` | Nostalgic Beige — primary             |
 | `--accent`       | `#B49A63` | Dry Grass Brass — emphasis, CTAs      |
-| `--clay`         | `#9A6A4F` | Weathered Clay — italic emphasis      |
+| `--clay`         | `#9A6A4F` | Weathered Clay — warmth reserve       |
 | `--green-subtle` | `#465040` | Subtle green tone                     |
 | `--green-deep`   | `#2a2f25` | Deepest green                         |
 
@@ -117,16 +120,18 @@ Do not introduce neon, corporate blue, or generic eco-green.
 | Family            | Token          | Role                                              |
 |-------------------|----------------|---------------------------------------------------|
 | Abril Fatface     | `--font-hero`  | **Hero `<h1>` ONLY.** Used sparingly. Never on h2+ |
-| Fraunces          | `--font-serif` | All `h2`/`h3`/`h4`, pull-quotes, editorial moments |
+| Literata          | `--font-serif` | All `h2`/`h3`/`h4`, pull-quotes, editorial moments |
 | IBM Plex Sans     | `--font-sans`  | Body copy, navigation, general readability        |
 | IBM Plex Mono     | `--font-mono`  | Labels, numerals, URLs, registry-style metadata   |
 
 **The single most important typography rule:** Abril Fatface is hero-only. If
 Abril appears on a section heading, that is a brand error. All section headings
-are Fraunces. This mirrors the brand book exactly.
+are Literata. This mirrors the brand book exactly.
 
-Italic Fraunces in `--clay` is the brand's emphasis device — it replaces bold.
-Never bold a word for emphasis; use italic Fraunces inline instead.
+Headings are one colour, upright, in one face. No coloured, italic or bold
+words inside a heading; any existing `<em>` in a heading inherits its colour
+and face. Fraunces is retired: do not reintroduce it.
+The wordmark is Abril Fatface with an upright ampersand.
 
 Do not add a new font without a written reason and explicit approval.
 
@@ -143,6 +148,9 @@ Do not add a new font without a written reason and explicit approval.
   Preserve that rhythm if editing section backgrounds.
 - Preserve the green/beige identity and the light/dark theme toggle logic.
 - No stock icons. No heavy drop shadows. No template-like sections.
+- No noise or grain overlays, no marquee or ticker strips, and no numbered
+  section labels (`01 /`, `01.1`). These were removed in Nov 2026 as
+  template tells; do not reintroduce them.
 - The hero background is a hand-built topographic SVG. Do not replace it with a
   stock pattern or image without approval.
 
@@ -160,10 +168,8 @@ Do not add a new font without a written reason and explicit approval.
   and ask whether the complexity is justified. This repo must stay immediately
   legible to the next developer or Claude Code session.
 
-**Open issue — `index2.html`:** the repo currently contains both `index.html`
-and `index2.html` (the brand-aligned rebuild). This duplicate must be resolved
-into a single `index.html` — see `docs/DEPLOYMENT.md`. Until it is, do not edit
-both files; treat `index.html` as live and `index2.html` as pending promotion.
+**`index2.html` — resolved:** the old duplicate homepage was deleted in
+November 2026. `index.html` is the single live homepage.
 
 **Unconfirmed pages:** `gardens.html`, `auburn.html`, `montalbert.html` sit at
 the repo root with unclear status. Do not edit or rely on them until their
@@ -274,7 +280,8 @@ When working in this repo, Claude Code should:
 
 - The page still feels unmistakably like Gardener & Son.
 - The site still loads with no build step.
-- Abril appears only in the hero; all other headings are Fraunces.
+- Abril appears only in the hero; all other headings are Literata.
+- No Fraunces anywhere; headings are one colour with no italic or coloured words.
 - Brand tokens used — no stray hard-coded colours.
 - Mobile layout considered.
 - Light/dark theme still works if global styles were touched.

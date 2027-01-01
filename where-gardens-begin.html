@@ -1,11 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en-AU" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Where Gardens Begin — Gardener &amp; Son</title>
 
   <meta name="description" content="A gentle beginning: share a little about your garden, upload a few photos, and receive a clear first step." />
+  <link rel="canonical" href="https://www.gardenerandson.com/where-gardens-begin.html" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:title" content="Where Gardens Begin — Gardener &amp; Son" />
+  <meta property="og:description" content="A gentle beginning: share a little about your garden, upload a few photos, and receive a clear first step." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.gardenerandson.com/where-gardens-begin.html" />
+  <meta property="og:image" content="https://www.gardenerandson.com/images/og-victoria-grove.jpg" />
+  <meta property="og:locale" content="en_AU" />
+  <meta name="twitter:card" content="summary_large_image" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -776,6 +785,11 @@
             </div>
 
             <div>
+              <label for="phone" class="text-xs uppercase tracking-[0.18em] opacity-60">Phone number (optional)</label>
+              <input id="phone" name="phone" class="input mt-1" type="tel" placeholder="Your best contact number" autocomplete="tel" />
+            </div>
+
+            <div>
               <label class="text-xs uppercase tracking-[0.18em] opacity-60">Suburb</label>
               <input id="suburb" class="input mt-1" type="text" placeholder="e.g. Surrey Hills" autocomplete="address-level2" />
             </div>
@@ -1263,11 +1277,12 @@
     function buildSummary(){
       const name = (document.getElementById("name").value || "").trim();
       const email = (document.getElementById("email").value || "").trim();
+      const phone = (document.getElementById("phone").value || "").trim();
       const suburb = (document.getElementById("suburb").value || "").trim();
       const note = (document.getElementById("note").value || "").trim();
 
       return {
-        name, email, suburb, note,
+        name, email, phone, suburb, note,
         q1: state.q1,
         hopes: state.q2.slice(),
         help: state.q3,
@@ -1298,6 +1313,7 @@
         "",
         `Name: ${summary.name}`,
         `Email: ${summary.email}`,
+        `Phone: ${summary.phone || "Not provided"}`,
         `Suburb: ${summary.suburb}`,
         "",
         `Unfinished: ${summary.q1 || "—"}`,

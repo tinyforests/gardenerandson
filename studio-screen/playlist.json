@@ -1,5 +1,5 @@
 {
-  "version": "studio-unified-headings-2026-10-14",
+  "version": "studio-plants-of-place-2026-12-15",
   "slides": [
     {
       "type": "website",
@@ -105,6 +105,13 @@
       "imageSide": "right"
     },
     {
+      "type": "video",
+      "video": "media/anthropic-what-we-make-of-this-moment.mp4",
+      "duration": 73,
+      "alt": "Anthropic film: What We Make of This Moment",
+      "edition": "film"
+    },
+    {
       "layout": "place",
       "section": "place",
       "title": "Before the\ngarden,\nthe place.",
@@ -139,6 +146,12 @@
       ],
       "type": "website",
       "duration": 24
+    },
+    {
+      "type": "live",
+      "page": "lookups",
+      "duration": 120,
+      "alt": "Live map of Find My EVC lookups"
     },
     {
       "layout": "garden",
@@ -181,6 +194,18 @@
       "imageSide": "right"
     },
     {
+      "type": "live",
+      "page": "registry",
+      "duration": 110,
+      "alt": "Registered gardens appearing on a map with their scores"
+    },
+    {
+      "type": "live",
+      "page": "boroondara",
+      "duration": 100,
+      "alt": "Registered gardens in the City of Boroondara, with scores and species"
+    },
+    {
       "layout": "care",
       "section": "after-build",
       "title": "A garden isn't finished when we leave.",
@@ -189,6 +214,18 @@
       "body": "New plantings take a few seasons to settle. We can stay on through that time \u2014 watching how the garden responds and stepping in when it needs us.",
       "type": "website",
       "duration": 24
+    },
+    {
+      "type": "live",
+      "page": "flowering",
+      "duration": 60,
+      "alt": "Indigenous plants in flower this month"
+    },
+    {
+      "type": "live",
+      "page": "plantsofplace",
+      "duration": 30,
+      "alt": "Plants of Place, the studio's indigenous micro-nursery: homepage with its grassland film"
     },
     {
       "layout": "garden",
@@ -231,6 +268,19 @@
       "imageSide": "left"
     },
     {
+      "type": "live",
+      "page": "signals",
+      "duration": 60,
+      "alt": "Recent notes from registered gardens"
+    },
+    {
+      "type": "video",
+      "video": "media/a-garden-by-itself.mp4",
+      "duration": 85,
+      "alt": "Gardener & Son film: A garden by itself",
+      "edition": "film"
+    },
+    {
       "layout": "begin",
       "section": "begin",
       "title": "Your garden\nbegins here.",
@@ -239,6 +289,12 @@
       "body": "Tell us about your place. We'll start with what's already there, what once belonged there, and what the garden could become.",
       "type": "website",
       "duration": 24
+    },
+    {
+      "type": "live",
+      "page": "weather",
+      "duration": 30,
+      "alt": "Weather in Hawthorn and what it means for planting"
     }
   ]
 }

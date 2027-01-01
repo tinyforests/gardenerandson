@@ -127,7 +127,8 @@ already knows.
 ### auburn.html and montalbert.html — internal kiosk forms
 
 Both pages are internal iPad/kiosk contact forms used in-studio at the
-Hawthorn (Auburn Road) and Mont Albert locations respectively. They are not
+Hawthorn (Auburn Road) and Mont Albert locations respectively. The Mont Albert
+studio has closed, so `montalbert.html` is no longer in use. They are not
 public pages and should never appear in search results.
 
 - `<meta name="robots" content="noindex, nofollow">` is present in both.
@@ -141,7 +142,7 @@ public pages and should never appear in search results.
 brand system (old palette, old fonts — not the current four-font token system).
 
 **Scheduled for brand migration** to the current system (Abril Fatface hero
-only, Fraunces for all h2/h3, IBM Plex Sans body, IBM Plex Mono labels;
+only, Literata for all h2/h3, IBM Plex Sans body, IBM Plex Mono labels;
 `--green`, `--beige`, `--accent`, `--clay` tokens). Until that migration is
 done:
 
