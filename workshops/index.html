@@ -116,11 +116,6 @@ nav .links a:hover,nav .begin-link{color:var(--signal)}
 .facts{display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .facts .row:first-child{padding-top:0}
 .light .btn:not(:hover){background:var(--green);border-color:var(--green);color:var(--beige)}
-.series{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:28px 20px;border-top:1px solid var(--line-l)}
-.series p{margin-top:8px}
-.series .buy{display:flex;align-items:center;gap:28px}
-.price{font:400 44px/1 var(--hero);letter-spacing:-.02em;white-space:nowrap}
-.price small{font:400 11px var(--mono);letter-spacing:.02em}
 
 /* What to expect */
 .dark{padding:var(--gut)}
@@ -189,7 +184,6 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
   .dark .expect>div+div,.form{border-color:var(--line-d)}
   .expect>div{min-height:0}
   .facts .btn,.form .btn{width:100%}
-  .series,.series .buy{flex-direction:column;align-items:flex-start;gap:18px}
   .where iframe{border-left:0;border-top:1px solid var(--line-l)}
   .base{flex-direction:column;gap:8px}
 }
@@ -390,16 +384,6 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
         <a class="btn" href="#waitlist" data-workshop="Where Gardens Begin">Join the waitlist →</a>
       </div>
     </article>
-    <div class="series" id="series">
-      <div>
-        <h3>The Ecological Garden Series</h3>
-        <p>Workshops 01–04. One pass, small saving.</p>
-      </div>
-      <div class="buy">
-        <div class="price">$390 <small>per person</small></div>
-        <a class="btn" href="#waitlist" data-workshop="The Ecological Garden Series">Join the waitlist →</a>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -456,7 +440,6 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
           <label><input type="checkbox" name="workshops" value="Designing Ecologically"><span>Designing Ecologically</span></label>
           <label><input type="checkbox" name="workshops" value="Natives in the Garden"><span>Natives in the Garden</span></label>
           <label><input type="checkbox" name="workshops" value="Where Gardens Begin"><span>Where Gardens Begin</span></label>
-          <label><input type="checkbox" name="workshops" value="The Ecological Garden Series"><span>The Ecological Garden Series</span></label>
           </div>
         </fieldset>
         <div class="field"><label for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120" required></div>
