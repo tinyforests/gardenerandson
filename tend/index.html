@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ecological Garden Maintenance Melbourne | Tend by Gardener &amp; Son</title>
-<meta name="description" content="Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, two hours a visit, 4, 12 or 24 visits a year. From $209 a month.">
+<meta name="description" content="Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, at least two hours a visit, 4, 12 or 24 visits a year. From $209 a month.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.gardenerandson.com/tend/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Ecological Garden Maintenance Melbourne | Tend by Gardener &amp; Son">
-<meta property="og:description" content="Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, two hours a visit, 4, 12 or 24 visits a year. From $209 a month.">
+<meta property="og:description" content="Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, at least two hours a visit, 4, 12 or 24 visits a year. From $209 a month.">
 <meta property="og:url" content="https://www.gardenerandson.com/tend/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_AU">
@@ -45,7 +45,7 @@
    "@id": "https://www.gardenerandson.com/tend/",
    "url": "https://www.gardenerandson.com/tend/",
    "name": "Ecological Garden Maintenance Melbourne | Tend by Gardener & Son",
-   "description": "Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, two hours a visit, 4, 12 or 24 visits a year. From $209 a month.",
+   "description": "Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, at least two hours a visit, 4, 12 or 24 visits a year. From $209 a month.",
    "inLanguage": "en-AU",
    "publisher": {
     "@id": "https://www.gardenerandson.com/#business"
@@ -72,7 +72,7 @@
    "@type": "Service",
    "name": "Tend, ongoing ecological garden care",
    "serviceType": "Ecological garden maintenance",
-   "description": "Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, two hours a visit, 4, 12 or 24 visits a year. From $209 a month.",
+   "description": "Garden care by subscription for ecological, indigenous and native gardens in Melbourne. Two of us, at least two hours a visit, 4, 12 or 24 visits a year. From $209 a month.",
    "url": "https://www.gardenerandson.com/tend/",
    "provider": {
     "@id": "https://www.gardenerandson.com/#business"
@@ -90,7 +90,7 @@
      "priceSpecification": [
       {
        "@type": "UnitPriceSpecification",
-       "price": 209,
+       "minPrice": 209,
        "priceCurrency": "AUD",
        "valueAddedTaxIncluded": true,
        "billingDuration": 1,
@@ -98,7 +98,7 @@
       },
       {
        "@type": "UnitPriceSpecification",
-       "price": 2257.2,
+       "minPrice": 2257.2,
        "priceCurrency": "AUD",
        "valueAddedTaxIncluded": true,
        "billingDuration": 1,
@@ -114,7 +114,7 @@
      "priceSpecification": [
       {
        "@type": "UnitPriceSpecification",
-       "price": 682,
+       "minPrice": 682,
        "priceCurrency": "AUD",
        "valueAddedTaxIncluded": true,
        "billingDuration": 1,
@@ -122,7 +122,7 @@
       },
       {
        "@type": "UnitPriceSpecification",
-       "price": 7365.6,
+       "minPrice": 7365.6,
        "priceCurrency": "AUD",
        "valueAddedTaxIncluded": true,
        "billingDuration": 1,
@@ -138,7 +138,7 @@
      "priceSpecification": [
       {
        "@type": "UnitPriceSpecification",
-       "price": 1430,
+       "minPrice": 1430,
        "priceCurrency": "AUD",
        "valueAddedTaxIncluded": true,
        "billingDuration": 1,
@@ -146,7 +146,7 @@
       },
       {
        "@type": "UnitPriceSpecification",
-       "price": 15444.0,
+       "minPrice": 15444.0,
        "priceCurrency": "AUD",
        "valueAddedTaxIncluded": true,
        "billingDuration": 1,
@@ -224,6 +224,7 @@ nav .links a:hover,nav .begin-link{color:var(--signal)}
 .plan+.plan{border-left:1px solid var(--line-l)}
 .plan h3{margin:0 0 10px}
 .plan .visits{margin-bottom:28px}
+.plan .from{margin-bottom:6px}
 .price{font:400 clamp(44px,4.6vw,72px)/1 var(--hero);letter-spacing:-.03em}
 .price span{font:300 15px var(--sans);letter-spacing:0;margin-left:8px}
 .plan .fit{margin:18px 0 24px;max-width:340px}
@@ -352,7 +353,7 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
     <div>
       <div class="row"><span>Plans</span><span>Three</span></div>
       <div class="row"><span>Visits</span><span>4, 12 or 24 a year</span></div>
-      <div class="row"><span>Each visit</span><span>Two people, 2 hours</span></div>
+      <div class="row"><span>Each visit</span><span>Two people, 2 hours minimum</span></div>
       <div class="row"><span>From</span><span>$209 a month</span></div>
       <div class="row"><span>Lock-in</span><span>None, monthly</span></div>
     </div>
@@ -372,6 +373,7 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
       <article class="plan" id="seedling">
         <h3>Seedling</h3>
         <div class="label visits">Four visits a year</div>
+        <div class="label from">From</div>
         <div class="price">$209<span>a month</span></div>
         <p class="fit">Once a season. For settled gardens that mostly look after themselves.</p>
         <ul>
@@ -381,14 +383,15 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
           <li>A condition report each year</li>
         </ul>
         <div class="rows">
-          <div class="row"><span>Each visit</span><span>Two people, 2 hours</span></div>
-          <div class="row"><span>Paid yearly</span><span>$2,257.20, save $250.80</span></div>
+          <div class="row"><span>Each visit</span><span>Two people, 2 hours minimum</span></div>
+          <div class="row"><span>Paid yearly</span><span>From $2,257.20, save 10%</span></div>
         </div>
         <a class="btn" href="#apply" data-plan="Seedling">Apply for Seedling →</a>
       </article>
       <article class="plan" id="grove">
         <h3>Grove</h3>
         <div class="label visits">Twelve visits a year</div>
+        <div class="label from">From</div>
         <div class="price">$682<span>a month</span></div>
         <p class="fit">Once a month. For gardens still finding their shape.</p>
         <ul>
@@ -400,14 +403,15 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
           <li>Priority access to Plants of Place, our nursery</li>
         </ul>
         <div class="rows">
-          <div class="row"><span>Each visit</span><span>Two people, 2 hours</span></div>
-          <div class="row"><span>Paid yearly</span><span>$7,365.60, save $818.40</span></div>
+          <div class="row"><span>Each visit</span><span>Two people, 2 hours minimum</span></div>
+          <div class="row"><span>Paid yearly</span><span>From $7,365.60, save 10%</span></div>
         </div>
         <a class="btn" href="#apply" data-plan="Grove">Apply for Grove →</a>
       </article>
       <article class="plan" id="canopy">
         <h3>Canopy</h3>
         <div class="label visits">Twenty-four visits a year</div>
+        <div class="label from">From</div>
         <div class="price">$1,430<span>a month</span></div>
         <p class="fit">Twice a month. For new plantings, and gardens with a lot going on.</p>
         <ul>
@@ -418,13 +422,13 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
           <li>One seasonal planting a year</li>
         </ul>
         <div class="rows">
-          <div class="row"><span>Each visit</span><span>Two people, 2 hours</span></div>
-          <div class="row"><span>Paid yearly</span><span>$15,444, save $1,716</span></div>
+          <div class="row"><span>Each visit</span><span>Two people, 2 hours minimum</span></div>
+          <div class="row"><span>Paid yearly</span><span>From $15,444, save 10%</span></div>
         </div>
         <a class="btn" href="#apply" data-plan="Canopy">Apply for Canopy →</a>
       </article>
     </div>
-    <div class="plans-note"><p class="small">All prices include GST. Mulch, plants and habitat materials depend on the garden, so we quote those first and only go ahead once you've agreed.</p></div>
+    <div class="plans-note"><p class="small">Prices include GST and are for visits of two hours, our minimum. A larger garden may need longer visits; we agree the time and the price with you before you start. Mulch, plants and habitat materials depend on the garden, so we quote those first and only go ahead once you've agreed.</p></div>
   </div>
 </section>
 
@@ -485,9 +489,9 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
         <fieldset>
           <legend>Which plan?</legend>
           <div class="choices">
-          <label><input type="radio" name="plan" value="Seedling"><span>Seedling, four visits a year</span><span>$209 a month</span></label>
-          <label><input type="radio" name="plan" value="Grove"><span>Grove, twelve visits a year</span><span>$682 a month</span></label>
-          <label><input type="radio" name="plan" value="Canopy"><span>Canopy, twenty-four visits a year</span><span>$1,430 a month</span></label>
+          <label><input type="radio" name="plan" value="Seedling"><span>Seedling, four visits a year</span><span>from $209 a month</span></label>
+          <label><input type="radio" name="plan" value="Grove"><span>Grove, twelve visits a year</span><span>from $682 a month</span></label>
+          <label><input type="radio" name="plan" value="Canopy"><span>Canopy, twenty-four visits a year</span><span>from $1,430 a month</span></label>
           <label><input type="radio" name="plan" value="Not sure yet"><span>Not sure yet, help me choose</span></label>
           </div>
         </fieldset>
@@ -537,8 +541,12 @@ footer{border-top:1px solid var(--line-d);padding:34px var(--gut) 24px}
       <p>They come first. We also consider existing gardens that are ecological and plant-led, where careful observation matters more than keeping everything clipped into place.</p>
     </div>
     <div class="qa">
+      <h3>How long is each visit?</h3>
+      <p>Two hours at least, with two of us in the garden. If yours needs longer, we'll tell you after we've seen it, and agree the time and price before anything begins.</p>
+    </div>
+    <div class="qa">
       <h3>Can I cancel?</h3>
-      <p>Yes. A monthly plan ends at the close of the month you've paid for. If you paid for the year, we refund what you paid, less the visits already made at the standard rate: $627 a visit for Seedling, $682 for Grove and $715 for Canopy.</p>
+      <p>Yes. A monthly plan ends at the close of the month you've paid for. If you paid for the year, we refund what you paid, less the visits already made at the standard rate: $627 a visit for Seedling, $682 for Grove and $715 for Canopy, or the rate we agreed if your visits are longer.</p>
     </div>
     <div class="qa">
       <h3>Can I pause if we're away?</h3>
