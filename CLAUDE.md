@@ -169,7 +169,10 @@ Do not add a new font without a written reason and explicit approval.
   legible to the next developer or Claude Code session.
 
 **`index2.html` — resolved:** the old duplicate homepage was deleted in
-November 2026. `index.html` is the single live homepage.
+November 2026. Since January 2027 root `index.html` is the
+Dear Woodland campaign splash and the main site is `home/index.html` (`/home/`).
+The splash forwards `/#gardens`, `/#studio` and `/#contact` to `/home/`. Link to
+the main site as `/home/`.
 
 **Unconfirmed pages:** `gardens.html`, `auburn.html`, `montalbert.html` sit at
 the repo root with unclear status. Do not edit or rely on them until their

@@ -103,7 +103,7 @@ afterward (a note in the next PR or an issue).
 
 ## index2.html — resolved
 
-`index2.html` has been deleted. `index.html` is the single live homepage.
+`index2.html` has been deleted. Since January 2027 root `index.html` is the Dear Woodland campaign splash; the main site is `home/index.html`, served at `/home/`.
 No further action needed.
 
 ## SEO recovery paths (confirmed)
