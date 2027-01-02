@@ -462,7 +462,7 @@ function handleTendApplication_(t) {
   if (!name || !address || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) throw new Error('Name, email and address are required');
   // Only known values reach the confirmation email.
   const plan = ['Seedling', 'Grove', 'Canopy'].indexOf(t.plan) > -1 ? t.plan : 'Not sure yet';
-  const billing = t.billing === 'Yearly' ? 'Yearly' : 'Monthly';
+  const billing = plan === 'Seedling' ? 'Every three months' : t.billing === 'Yearly' ? 'Yearly' : 'Monthly';
   const ours = t.ours === 'Yes' ? 'Yes' : 'No';
   const phone = cut(t.phone, 40), note = cut(t.note, 2000);
 
