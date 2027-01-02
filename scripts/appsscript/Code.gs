@@ -67,6 +67,10 @@ function doPost(e) {
       handleWorkshopWaitlist_(data.workshop || {});
       return jsonResponse_({ ok: true });
     }
+    if (data.form === 'tend') {
+      handleTendApplication_(data.tend || {});
+      return jsonResponse_({ ok: true });
+    }
     const summary  = data.summary  || {};
     const snapshot = data.snapshot || {};
     const photos   = Array.isArray(data.photos) ? data.photos : [];
@@ -440,6 +444,50 @@ function handleWorkshopWaitlist_(w) {
     `Hello ${name.split(/\s+/)[0]},`,
     'Thank you for your interest in our workshops. We have you down for: ' + chosen + '.',
     'We will write to you when the next dates are set. If there is something you would especially like to learn, just reply to this email; we would love to hear it.',
+    'Talk soon,\n' + STUDIO_CONFIG.signature,
+    'Gardener & Son\n140 Auburn Road, Hawthorn'
+  ].join('\n\n'), { name: STUDIO_CONFIG.fromName, replyTo: STUDIO_CONFIG.replyTo });
+}
+
+// ─────────────────────────────────────────────────────────────
+//  TEND APPLICATIONS — gardenerandson.com/tend/
+//  Own sheet, studio notification, short confirmation to the person.
+//  Takes no payment: the studio sends the Stripe link after seeing the garden.
+// ─────────────────────────────────────────────────────────────
+const TEND_SHEET_NAME = 'Tend applications';
+
+function handleTendApplication_(t) {
+  const cut = (s, n) => String(s || '').trim().slice(0, n);
+  const name = cut(t.name, 120), email = cut(t.email, 200), address = cut(t.address, 250);
+  if (!name || !address || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(email)) throw new Error('Name, email and address are required');
+  // Only known values reach the confirmation email.
+  const plan = ['Seedling', 'Grove', 'Canopy'].indexOf(t.plan) > -1 ? t.plan : 'Not sure yet';
+  const billing = plan === 'Seedling' ? 'Every three months' : t.billing === 'Yearly' ? 'Yearly' : 'Monthly';
+  const ours = t.ours === 'Yes' ? 'Yes' : 'No';
+  const phone = cut(t.phone, 40), note = cut(t.note, 2000);
+
+  const files = DriveApp.getFilesByName(TEND_SHEET_NAME);
+  const ss = files.hasNext() ? SpreadsheetApp.openById(files.next().getId()) : SpreadsheetApp.create(TEND_SHEET_NAME);
+  const sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Timestamp', 'Name', 'Email', 'Phone', 'Address', 'Plan', 'Billing', 'G&S garden', 'Note', 'Page URL', 'Status']);
+    sheet.setFrozenRows(1);
+  }
+  sheet.appendRow([new Date(), name, email, phone, address, plan, billing, ours, note, cut(t.pageUrl, 300), 'New'].map((v, i) => i ? plainCell_(v) : v));
+
+  const rows = [['Name', name], ['Email', email], ['Phone', phone], ['Address', address], ['Plan', plan], ['Billing', billing], ['G&S garden', ours], ['Note', note]];
+  MailApp.sendEmail({
+    to: STUDIO_CONFIG.notifyEmails,
+    subject: `Tend application — ${name} (${plan})`,
+    htmlBody: `<table>${rows.map(r => row_(r[0], escapeHtml_(r[1]))).join('')}</table><p><a href="${ss.getUrl()}">Open the applications</a></p>`,
+    name: STUDIO_CONFIG.fromName,
+    replyTo: email
+  });
+
+  MailApp.sendEmail(email, 'Your Tend application', [
+    'Hello,',
+    'Thank you for your interest in Tend. ' + (plan === 'Not sure yet' ? 'We will help you choose the plan that suits your garden.' : `We have you down for ${plan}, paid ${billing.toLowerCase()}.`),
+    'We will write to you soon to arrange a look at the garden. There is nothing to pay yet; if the plan suits, we will send a payment link and set the first visit with you.',
     'Talk soon,\n' + STUDIO_CONFIG.signature,
     'Gardener & Son\n140 Auburn Road, Hawthorn'
   ].join('\n\n'), { name: STUDIO_CONFIG.fromName, replyTo: STUDIO_CONFIG.replyTo });
